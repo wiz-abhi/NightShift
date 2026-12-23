@@ -1,5 +1,5 @@
 # Mock judging rounds | internal build management
-This is a working record, not a submission, official score, or prediction. Do not replace observed numbers with design forecasts. [Entry requirements](HACKATHON_REQUIREMENTS.md) · [Implementation](IMPLEMENTATION_PLAN.md) · [Task board](TASKS.md) · [Evidence register](EVIDENCE_REGISTER.md) · [Original idea comparison](../research/selection.md).
+This is a working record, not a submission, official score, or prediction. Do not replace observed numbers with design forecasts. [Entry requirements](../submission/HACKATHON_REQUIREMENTS.md) · [Implementation](IMPLEMENTATION_PLAN.md) · [Task board](TASKS.md) · [Evidence register](EVIDENCE_REGISTER.md) · [Original idea comparison](../../research/selection.md).
 
 **Current state: no implementation has yet been independently scored.** Five reviewers' six-idea study was the selection round only; its 90.8/100 RetryLedger forecast is never carried forward as a project score. Research, OAuth and a clock-recording preflight cannot earn code/runtime/demo points on their own.
 
@@ -43,7 +43,7 @@ Source built with authentic Tirion. Operator pilot workflow_run_67f8d8f4-51ff-45
 
 **Response:** Core, Gate and Repair are parallel, isolated, official Tirion lanes on Sol medium (new work) with a single integration owner. Their operators must recuse from independent scoring on their own components; use unaffected reviewers and Lina. Next R2 compares those P0/P1 outcomes against this frozen baseline. R1 is never retroactively rescored.
 
-**Evidence added after scoring (R1 unchanged):** [independently rerun pilot with new IDs](../research/round1/r1-independent-review.md), [unaltered observed stdout](../research/round1/r1-demo-stdout.json), [0-test discovery output](../research/round1/r1-node-test.txt), [immutable Sonar result for pilot SHA](../research/evidence/sonar-0ad22e4.json). The later green code gate and interim 6/8 tests do not alter this snapshot's pre-verification scores.
+**Evidence added after scoring (R1 unchanged):** [independently rerun pilot with new IDs](../../research/round1/r1-independent-review.md), [unaltered observed stdout](../../research/round1/r1-demo-stdout.json), [0-test discovery output](../../research/round1/r1-node-test.txt), [immutable Sonar result for pilot SHA](../../research/evidence/sonar-0ad22e4.json). The later green code gate and interim 6/8 tests do not alter this snapshot's pre-verification scores.
 
 ## R2 — independently frozen 948eb72e, reviewed 10:19–10:22 IST
 All three reviewers used a clean Git archive of the same prior local source. Original trial counts varied between a maintained checkout and an archive; **the archive wins**: node --test found 27 tests, 25 passed, 2 failed. Missing pre-commit child fixture and failure to hold missing/ambiguous identity were material defects. No merge. Internal score vectors below are evaluations, not organizer results.

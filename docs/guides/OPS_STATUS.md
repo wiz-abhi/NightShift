@@ -28,6 +28,6 @@ Extracting the four complete, unmodified files locally, in exactly this relative
 
 Example from an offline copy of the actual interrupted 7dfa942a attempt: source admission recorded PASS, original trace run ID `2e48c6fe-cd04-4df3-bbc7-caa3c255b5c5`, trace started 05:33:55.106 UTC, last heartbeat 06:19:57.250 UTC, last drained minute 43, state STALE. This is evidence of **where the record stopped**, not why the host stopped producing evidence.
 
-Astra-authored operator support. [Full watch semantics](../TRIAGE-WATCH.md) · [Independent main-source gate](../gate/exact-sonar.mjs).
+Astra-authored operator support. [Full watch semantics](TRIAGE-WATCH.md) · [Independent main-source gate](../../gate/exact-sonar.mjs).
 
 No status from this tool certifies the submission.

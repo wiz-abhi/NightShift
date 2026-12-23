@@ -1,0 +1,8 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-label="RetryLedger">
+ <rect width="80" height="80" rx="19" fill="#101b30"/>
+ <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="#59e1be" stroke-width="5" d="M62 28a25 25 0 1 0 1 22M62 15v13H49"/>
+  <path stroke="#fff" stroke-width="4" d="M30 32h13M30 41h9M30 50h7"/>
+  <path stroke="#ffcb60" stroke-width="4" d="m44 46 5 5 10-12"/>
+ </g>
+</svg>

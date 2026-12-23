@@ -1,6 +1,6 @@
 # Operator quickstart: choose the run you actually want
 
-The fastest path is the [short crash test](../README.md#try-the-crash-test-first); it does not use the sidecar. This page is for operators who specifically want genuine local inference or to attempt a wall-clock run.
+The fastest path is the [short crash test](../../README.md#try-the-crash-test-first); it does not use the sidecar. This page is for operators who specifically want genuine local inference or to attempt a wall-clock run.
 
 ## 1. Controlled FAST pilot (real model; never six-hour proof)
 
@@ -31,7 +31,7 @@ node triage-watch-check.mjs "$RUNS/pilot"
 ```
 
 
-The first directory given to the wrapper is a verified asset directory; the startup evidence directory and the actual run directory are distinct and must both be new. The wrapper substitutes its generated sidecar configuration for the literal `@CONFIG@` argument. If using an environment proxy, keep the loopback exclusions documented in the [watch contract](../TRIAGE-WATCH.md). The first pilot does not query public Sonar by default: use a fresh run with `--source-gate` appended to the FAST command if testing source admission.
+The first directory given to the wrapper is a verified asset directory; the startup evidence directory and the actual run directory are distinct and must both be new. The wrapper substitutes its generated sidecar configuration for the literal `@CONFIG@` argument. If using an environment proxy, keep the loopback exclusions documented in the [watch contract](TRIAGE-WATCH.md). The first pilot does not query public Sonar by default: use a fresh run with `--source-gate` appended to the FAST command if testing source admission.
 
 ## 2. A bounded WALL attempt (Linux on a durable, supervised host)
 
@@ -60,7 +60,7 @@ Keep parent, sidecar and network namespace alive for **6h15 plus final drain**, 
 |Checker fails after files were moved|Check schema and source first. A **closed schema-3** complete copy is supported at a new canonical path with the exact pinned source; **schema-2 native** attempts require original absolute paths and historical checkout (offline-only attempts have no native path binding). Never substitute a public redacted projection for the complete artifact. See [portable verification](PORTABLE_EVIDENCE.md).|
 |Private repair/candidate not approved|Report exactly that. A recognized model response, witnessed effect or green public source gate does not grant approval to change code.|
 
-Publish only reviewed projections; raw runs may contain absolute paths, host/process fields or provider details. The tool neither signs the host nor proves general exactly-once effects in a third-party service. [Local supervisor and troubleshooting](../tools/local/RUN.md) · [Artifact semantics and honest limitations](../TRIAGE-WATCH.md) · [Independent oracle cases](../tools/qa/README.md).
+Publish only reviewed projections; raw runs may contain absolute paths, host/process fields or provider details. The tool neither signs the host nor proves general exactly-once effects in a third-party service. [Local supervisor and troubleshooting](../../tools/local/RUN.md) · [Artifact semantics and honest limitations](TRIAGE-WATCH.md) · [Independent oracle cases](../../tools/qa/README.md).
 
 Supporting runbook assembled by Astra from the frozen implementation and operator records; not a Tirion edit or evidence of a completed overnight run.
 
@@ -70,13 +70,13 @@ The historical filename `node triage/live-smoke.mjs` now runs only a **synthetic
 
 ## Windows with Ubuntu WSL2
 
-The optional [PowerShell launcher](../tools/local/watch-wsl.ps1) expects a Linux workspace containing a clean public-main clone named `public-main` with dependencies installed, the verified `assets` directory above and Node in `node-v22.22.2-linux-x64/bin`. Use an absolute Linux path without spaces. The Ubuntu system clock must report synchronization through timedatectl. Keep the machine plugged in, lid open and the dedicated terminal running. The temporary Windows sleep request cannot prevent a reboot, manual sleep or power loss.
+The optional [PowerShell launcher](../../tools/local/watch-wsl.ps1) expects a Linux workspace containing a clean public-main clone named `public-main` with dependencies installed, the verified `assets` directory above and Node in `node-v22.22.2-linux-x64/bin`. Use an absolute Linux path without spaces. The Ubuntu system clock must report synchronization through timedatectl. Keep the machine plugged in, lid open and the dedicated terminal running. The temporary Windows sleep request cannot prevent a reboot, manual sleep or power loss.
 
 ```powershell
 .\tools\local\watch-wsl.ps1 -Root /home/yourname/retry-review -ExpectedSha $ExpectedPublicSha
 ```
 
-This defaults to a FAST rehearsal. Only append `-Wall` for an intentional qualifying attempt. Each invocation creates a new private directory, probes disk writes and capacity, checks runtime dependencies and model hashes, verifies Sonar admission and runs the independent checker after completion. An exit receipt describes the wrapper process only. Missing exit evidence remains unknown. See the [recording plan](JUDGE-WALKTHROUGH.md) for the separate demo.
+This defaults to a FAST rehearsal. Only append `-Wall` for an intentional qualifying attempt. Each invocation creates a new private directory, probes disk writes and capacity, checks runtime dependencies and model hashes, verifies Sonar admission and runs the independent checker after completion. An exit receipt describes the wrapper process only. Missing exit evidence remains unknown. See the [recording plan](../submission/JUDGE-WALKTHROUGH.md) for the separate demo.
 
 ## Optional cloud second opinions
 
