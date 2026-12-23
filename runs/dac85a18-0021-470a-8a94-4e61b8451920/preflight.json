@@ -1,0 +1,29 @@
+{
+  "result": "LOCAL_CHECKS_PASSED",
+  "checks": [
+    {
+      "name": "platform",
+      "ok": true
+    },
+    {
+      "name": "checkout",
+      "ok": true
+    },
+    {
+      "name": "evidence",
+      "ok": true
+    },
+    {
+      "name": "clock",
+      "ok": true
+    },
+    {
+      "name": "runtime",
+      "ok": true
+    },
+    {
+      "name": "assets",
+      "ok": true
+    }
+  ]
+}
