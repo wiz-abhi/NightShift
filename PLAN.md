@@ -1,7 +1,13 @@
 # NightShift: RetryLedger
 **Living plan • December 23, 2026 • India Standard Time (UTC+05:30)**
 
-## Current decision: PR7 tests pass; Sonar blocks release; no new WALL
+## Current decision: PR7 merged; main checks green; replacement WALL on HOLD
+
+**Public main:** [be7b0a9a](https://github.com/wiz-abhi/NightShift/commit/be7b0a9aa2db74d2efa3a43f1a3f24cfaa0cd6cf). The corrected open PR7 returned a genuine native Omega PASS after its earlier HOLD, all three original findings CLOSED/FIXED. Correction was genuinely authored in Tirion. [Official corrected PR check](https://github.com/wiz-abhi/NightShift/runs/158416429781) and [hosted CI](https://github.com/wiz-abhi/NightShift/actions/runs/51283365356). Separate [exact main analysis](https://sonarcloud.io/api/qualitygates/project_status?analysisId=595a6369-7394-40b0-9dd8-eef174447420) was OK, all five conditions; [main CI passed](https://github.com/wiz-abhi/NightShift/actions/runs/51283801713/job/158417651708). 205/205 exact-source tests; independently rerun FAST (8.177 seconds; 97 finalized, 109 attempts, ten material-verified native investigators and two linked editor calls) and separate real crash (three attempts, two distinct labels). Neither counted as real hours.
+
+The six-reviewer initial PR7 audit averaged **[8.03/10](docs/AUDIT_STAGE_2.md)** against the owner's strict **>9.5 code audit** launch gate. Do not treat a fixed scanner finding or formal merge as a 9.5 score. A 205-test private Kaggle DOCTOR-only artifact is pinned to this merged revision; it cannot launch WALL even if its mode cell is changed. A private provider-saved batch has not been verified by this build team. Read-only readiness and operator termination evidence are underway; no new qualification run, no successful autonomous runtime private patch, no final video or entry. Next milestone: exact source and independent tests for the new evidence helpers, with explicit external-vs-local boundaries.
+
+## Historical candidate: PR7 tests passed; Sonar initially blocked release
 
 **Source under review: [PR7 @ 870da72d](https://github.com/wiz-abhi/NightShift/pull/7).** The combined 204-test suite passed, zero skips, including an actual [free hosted CI run](https://github.com/wiz-abhi/NightShift/actions/runs/51282332711). Separate genuine native FAST: 7.010s, run `7790774b-7791-4621-a96a-62a7f76fd3f4`, 97 effects/109 attempts, 10 material-verified investigator calls and two linked editor calls. All 15 closed files were byte-identical before/after relocation; the full checker accepted the unchanged copy and rejected five invalid controls. An independent crash test observed one pre-restart effect, three attempts, two labels. These are separate, not qualifying hours.
 
