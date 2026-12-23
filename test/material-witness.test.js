@@ -1,6 +1,6 @@
 // Independent Astra QA, not Tirion-generated runtime or tests.
-// observationFromLedger omits the issued items: a per-event readWitness checks
-// identities/order/counts, NOT SKU or units. verifyLabels is a final-state oracle.
+// These final-state oracle controls originated on schema 2. On schema 3 the
+// scoped live witness also verifies trusted material; see docs/SAMPLE-MATERIAL.md.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';

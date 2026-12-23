@@ -1,0 +1,43 @@
+name: Release checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# Standard hosted Linux; repository reads only. No package writes, deployment,
+# comments, caches, artifacts, stored credentials or external notifications.
+permissions:
+  contents: read
+
+jobs:
+  independent-suite:
+    name: Clean tests and coverage
+    if: github.repository == 'wiz-abhi/NightShift'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Check out the exact revision under review
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Use the pinned Node release
+        uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Verify revision and run the clean offline test suite
+        shell: bash
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse --verify HEAD)" = "$EXPECTED_HEAD"
+          test "$(node --version)" = "v24.24.0"
+          npm ci --ignore-scripts --no-audit --no-fund
+          node --test --experimental-test-coverage \
+            --test-coverage-exclude='**/*.test.*' \
+            --test-coverage-exclude='**/node_modules/**' \
+            --test-reporter=tap

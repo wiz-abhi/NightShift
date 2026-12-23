@@ -84,7 +84,7 @@ async function run(dir, mode, configPath, querySource) {
   const loopbackDirect = !config || hasLoopbackProxyExclusion();
   const initial = config && !loopbackDirect ? { status: 'unverified', pid: config.pid } : sampleSidecar(config);
   const holds = entranceHolds(mode, sourceGreen, initial, handoverModule);
-  const pin = { schema: 2, mode, sha, runtime, node: process.version, parentPid: process.pid,
+  const pin = { schema: 3, mode, sha, runtime, node: process.version, parentPid: process.pid,
     sourceSonarGate, handoverModule, entranceSidecar: initial, entranceHolds: holds,
     ...(config && { pid: config.pid, modelId: MODEL_ID, endpoint: ENDPOINT, provider: PROVIDER, sidecarBuild: 'CPU_ONLY',
       modelSha256: config.modelSha256, configSha256: config.configSha256, binarySha256: config.binarySha256 }) };
@@ -126,7 +126,7 @@ async function run(dir, mode, configPath, querySource) {
         const minute = drain.minute;
         assert.ok(SAMPLES.some(([expected, offset]) => expected === ordinal && offset === minute));
         const sidecar = probe();
-        const start = record('attempt-start', { ordinal, minute, observation, workDir: verifiedDir, drainSeq: drain.seq, sidecar });
+        const start = record('attempt-start', { ordinal, minute, observation, workRef: 'trace', drainSeq: drain.seq, sidecar });
         // Native inference only: no injected provider, substitute results, repair, or retry.
         const inWindow = mode !== 'WALL_LOCAL' || (drain.elapsedMs >= minute * WALL_MINUTE_MS &&
           drain.elapsedMs <= minute * WALL_MINUTE_MS + DRAIN_LIMIT_MS && start.wall >= Date.parse(drain.at) &&
@@ -140,7 +140,7 @@ async function run(dir, mode, configPath, querySource) {
         if (HANDOVER_ORDINALS.includes(ordinal)) {
           let status = 'unavailable', advisory = null;
           if (review) {
-            const validated = result && classifyResult(result, observation).state === 'MODEL_AGREED' &&
+            const validated = result && classifyResult(result, observation, { requireMaterial: pin.schema >= 3 }).state === 'MODEL_AGREED' &&
               end.sidecar.status === 'verified' && end.sidecar.startTicks === sidecar.startTicks && end.sidecar.cpuTicks >= sidecar.cpuTicks;
             status = 'upstream-not-validated';
             if (validated) {

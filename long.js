@@ -140,12 +140,12 @@ export async function runLong(dir, { fast = false, afterBatchDrained, observeOrd
             signal?.throwIfAborted();
             const issued = ledger.find(e => e.kind === 'candidate' && e.ordinal === ordinal && e.minute === minute);
             if (!issued || issued.seq >= drain.seq) throw new Error('missing issued observation receipt');
-            const { source, eventId, intentId, orderId } = issued.event;
+            const { source, eventId, intentId, orderId, items } = issued.event;
             const events = ledger.filter(e => e.seq > issued.seq && e.seq < drain.seq &&
               e.ordinal === ordinal && e.minute === minute && e.eventId === eventId &&
               ['effect-result', 'attempt-stop', 'ack', 'outcome'].includes(e.kind));
             await afterObservation({ ordinal, drain: structuredClone(drain), workDir, observation: {
-              observationId: `${runId}:${ordinal}`, receipt: { source, eventId, intentId, orderId }, events
+              observationId: `${runId}:${ordinal}`, receipt: { source, eventId, intentId, orderId }, issuedItems: structuredClone(items), events
             } });
           }
         }

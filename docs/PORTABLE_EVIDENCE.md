@@ -1,0 +1,9 @@
+# Offline review of a closed watch
+
+Wait for the watch to finish and all writers to close. Preserve the original unchanged. Copy only the complete watch directory (`watch.json`, `triage.jsonl`, and the entire `trace/` tree including inputs) to a new canonical absolute location outside the checkout. Keep regular files intact; do not substitute links. Keep evidence private by default. Never publish raw sidecar configuration, server files or logs, credentials, or other private files.
+
+From a dedicated source checkout at the certified SHA, run `node triage-watch-check.mjs ABS_COPIED_WATCH_DIR` without flags. No live model or online gate recheck is needed. For native runs the checker verifies HEAD and compares pinned runtime files with committed blobs and recorded hashes, including the watch and checker themselves. FAST_OFFLINE has no certified SHA: use the matching runtime sources; their hashes still have to match.
+
+Schema 3 native attempt starts identify the watch's fixed `trace/` child with the literal `workRef: "trace"`. The token is never interpreted as a path. Capture still verifies the real local directory before native inference. Schema 2 native attempts require the exact original absolute `workDir`; retain the original location and historical checkout. A schema 2 FAST_OFFLINE watch has no attempt path receipts, so that restriction does not bind it to its original path. Schema support does not make new runtime bytes match historical pins. Never rewrite, upgrade or re-sign legacy evidence.
+
+Checksums check byte integrity against recorded values, not provenance or time attestation. A successful FAST_OFFLINE copy check exercises closed-file verification, not live inference. Known-case attempt fixtures test receipt rules only. Neither establishes six hours of operation, model work, approval or publication. Review the report's individual decisions; offline checking does not upgrade them.

@@ -2,7 +2,7 @@
 import { agent, agentStep, defineWorkflow, AgentWorkflowRunner, OmegaRuntime, ProviderRegistry, ChatCompletionsCompatibleProvider, toolStep } from '@future-agi/omega-core';
 import { InMemoryMemoryStore } from '@future-agi/omega-memory';
 import { tool } from '@future-agi/omega-sdk';
-import { DatabaseSync } from 'node:sqlite';
+import { referenceMaterial, checkScopedDatabase } from './material-authority.mjs';
 import { lstat, realpath } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 const HOST='http://127.0.0.1:18092/v1';
@@ -32,16 +32,7 @@ function inputFacts(obs){
 async function readWitness(workDir,receipt,action){
   const target=join(await realpath(resolve(workDir)),'business.db');
   if(!(await lstat(target)).isFile()) throw Error('NONREGULAR_LEDGER');
-  const db=new DatabaseSync(target,{readOnly:true});
-  try{
-    const {source,eventId,intentId,orderId}=receipt;
-    const effects=db.prepare('SELECT material FROM labels WHERE source=? AND intentId=? LIMIT 2').all(source,intentId);
-    const held=db.prepare('SELECT count(*) AS n FROM holds WHERE source=? AND eventId=?').get(source,eventId).n;
-    if(action==='HOLD_REVIEW') return {check:'durable-hold',effectRows:effects.length,holdRows:held,ok:held>=1};
-    const stored=effects.length===1?JSON.parse(effects[0].material):null;
-    const ok=!!stored && stored.source===source && stored.intentId===intentId && stored.orderId===orderId && held===0;
-    return {check:action==='REPLAY_WITNESS'?'one-effect-replay':'one-clean-effect',effectRows:effects.length,holdRows:held,ok};
-  }finally{db.close();}
+  return checkScopedDatabase(target,receipt,action);
 }
 export async function investigateObservation({observation,workDir}={}){
   const start=performance.now(); let calls=0, word=null, workflowRunId=null, diagnostic=null;
@@ -50,6 +41,8 @@ export async function investigateObservation({observation,workDir}={}){
   try{
     const f=inputFacts(observation);
     if(typeof workDir!=='string' || !workDir) return reply('HOLD_REVIEW','HOLD','NO_LEDGER');
+    // Establish trusted material before any model call, outside the prompt boundary.
+    const trusted = await referenceMaterial(workDir,observation);
     const fetchLocal=async(url,init)=>{
       if(String(url)!==HOST+'/chat/completions'||init.method!=='POST'||calls!==0) throw Error('LOCAL_REQUEST_BOUNDARY');
       const body=JSON.parse(init.body); if(body.model!==MODEL) throw Error('MODEL_MISMATCH');
@@ -67,7 +60,7 @@ export async function investigateObservation({observation,workDir}={}){
       if(!Object.hasOwn(WORDS,clean)) {result=reply('HOLD_REVIEW','HOLD','INVALID_MODEL_OUTPUT');return {checked:false};}
       word=clean; const action=WORDS[clean];
       if(action!==f.guard){result=reply('HOLD_REVIEW','HOLD','MODEL_GUARD_DISAGREEMENT');return {checked:false};}
-      diagnostic=await readWitness(workDir,observation.receipt,action);
+      diagnostic=await readWitness(workDir,trusted,action);
       result=diagnostic.ok?reply(action,'ACCEPTED','INDEPENDENT_EVIDENCE_MATCH'):reply('HOLD_REVIEW','HOLD','LEDGER_GUARD_DISAGREEMENT');
       return {checked:diagnostic.ok};
     }});
