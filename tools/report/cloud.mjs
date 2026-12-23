@@ -6,17 +6,44 @@ const PROVIDER_META = {
   gemini: { role: 'Handover Editor', defaultModel: 'gemini-2.5-flash-lite' }
 };
 
+function parseLine(line) {
+  try {
+    const parsed = JSON.parse(line);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 export function summarizeCloud(verified, lines) {
-  const { samples, sha } = verified;
-  const decisions = new Map();
-  for (const line of lines) {
-    if (!line.trim()) continue;
-    const row = JSON.parse(line);
-    const sample = samples.find(s => s.ordinal === row.ordinal && s.observationId === row.observationId);
-    if (sample && row.sha === sha && row.action === sample.action) {
-      decisions.set(row.ordinal, row.rows);
+  const sha = typeof verified?.sha === 'string' ? verified.sha : '';
+  const samples = Array.isArray(verified?.samples) ? verified.samples : [];
+  const sampleIndex = new Map();
+  for (const s of samples) {
+    if (s && Number.isInteger(s.ordinal) && typeof s.observationId === 'string') {
+      sampleIndex.set(`${s.ordinal}:${s.observationId}`, s);
     }
   }
+
+  const decisions = new Map();
+  let malformedLines = 0;
+  let duplicateOrdinals = 0;
+
+  for (const line of Array.isArray(lines) ? lines : []) {
+    if (typeof line !== 'string' || !line.trim()) continue;
+    const row = parseLine(line);
+    if (!row || !Array.isArray(row.rows)) {
+      malformedLines += 1;
+      continue;
+    }
+    const sample = sampleIndex.get(`${row.ordinal}:${row.observationId}`);
+    if (sample && row.sha === sha && row.action === sample.action) {
+      const cleanRows = row.rows.filter(r => r && typeof r === 'object' && !Array.isArray(r));
+      if (decisions.has(row.ordinal)) duplicateOrdinals += 1;
+      decisions.set(row.ordinal, cleanRows);
+    }
+  }
+
   const allRows = [...decisions.values()].flat();
   const providers = ['groq', 'gemini'].map(provider => {
     const rows = allRows.filter(r => r.provider === provider);
@@ -24,7 +51,7 @@ export function summarizeCloud(verified, lines) {
     const agreed = answered.filter(r => r.accepted === true).length;
     const disagreed = answered.length - agreed;
     const unavailable = rows.length - answered.length;
-    const models = [...new Set(rows.map(r => r.model).filter(Boolean))];
+    const models = [...new Set(rows.map(r => r.model).filter(m => typeof m === 'string' && m.trim()))];
     return {
       provider,
       role: PROVIDER_META[provider].role,
@@ -35,13 +62,16 @@ export function summarizeCloud(verified, lines) {
       unavailable
     };
   });
+
   const disagreements = [];
   for (const [ordinal, rows] of decisions) {
-    if (rows.some(r => r.status === 'ANSWER' && !r.accepted)) {
+    if (rows.some(r => r.status === 'ANSWER' && r.accepted !== true)) {
       disagreements.push(ordinal);
     }
   }
-  return { providers, disagreements };
+  disagreements.sort((a, b) => a - b);
+
+  return { providers, disagreements, malformedLines, duplicateOrdinals };
 }
 
 export function formatCloudReport(summary) {
@@ -49,13 +79,22 @@ export function formatCloudReport(summary) {
     '',
     '## Cloud second opinions',
     '',
-    'Advisory only. The local Omega workflow, Qwen2.5 fallback, and SQLite checks remain authoritative.',
+    'Advisory only. The local Omega workflow, local Qwen2.5-0.5B baseline, and SQLite checks remain authoritative.',
     '',
     '| Provider | Role | Model | Agreed | Disagreed | Unavailable / invalid |',
     '|---|---|---|---:|---:|---:|'
   ];
   for (const p of summary.providers) {
-    lines.push(`| ${p.provider} | ${p.role} | \`${p.model}\` | ${p.agreed} | ${p.disagreed} | ${p.unavailable} |`);
+    const safeModel = String(p.model).replace(/`/g, '');
+    lines.push(`| ${p.provider} | ${p.role} | \`${safeModel}\` | ${p.agreed} | ${p.disagreed} | ${p.unavailable} |`);
+  }
+  if (summary.malformedLines > 0) {
+    lines.push('');
+    lines.push(`- Skipped ${summary.malformedLines} malformed cloud log line(s); local evidence remains intact.`);
+  }
+  if (summary.duplicateOrdinals > 0) {
+    lines.push('');
+    lines.push(`- Observed ${summary.duplicateOrdinals} duplicate ordinal entry(ies) in \`cloud.jsonl\`; latest matching entry retained.`);
   }
   if (summary.disagreements.length) {
     lines.push('');

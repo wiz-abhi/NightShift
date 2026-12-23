@@ -2,14 +2,27 @@
 
 A worker records a shipping label, then dies before acknowledging the order. The queue delivers it again. **Should the worker issue another label?** No for a retry of the same intent; yes for a genuinely new intent. RetryLedger makes you check the actual effects, not just a worker’s “success” response. All orders and labels are disposable local fixtures; no carrier, payment or customer is involved.
 
-**Status: crash recovery reproduced; the six-hour unattended test has not passed.** The public-source gate admitted revision [7dfa942a](https://github.com/wiz-abhi/NightShift/commit/7dfa942a424d2a481941bbf6defed0779ffd153d), but the [documented wall attempt](https://github.com/wiz-abhi/NightShift/blob/781965adf2851d7048d9945dc62fd93704c68753/runs/2e48c6fe-cd04-4df3-bbc7-caa3c255b5c5/INTERRUPTED.md) left its last heartbeat at **46m02s**, not six hours. It has no observed final drain or exit; the cause is unconfirmed. The separate short process-kill test passed. Neither elapsed time on a dead handle nor a fast rehearsal fills the gap. No successful automated private source repair, final submission video or organizer receipt is claimed here.
+**Current candidate revision:** `9cf8b2c` ([CI](https://github.com/wiz-abhi/NightShift/actions/runs/51310339274/job/158507571630) · [SonarCloud](https://github.com/wiz-abhi/NightShift/runs/158507893613), `analysisId`: `781dd408-2fd0-4645-a14a-3caa3303c4ea`, gate `OK`). An integrated 6h 15m unattended `WALL_LOCAL` watch (`wall-wHqAiVzI`) is running on `9cf8b2c` (separate from the crash demo and earlier rehearsals). Earlier, the [historical pilot on `7dfa942a`](https://github.com/wiz-abhi/NightShift/blob/781965adf2851d7048d9945dc62fd93704c68753/runs/2e48c6fe-cd04-4df3-bbc7-caa3c255b5c5/INTERRUPTED.md) stopped heartbeats at **46m02s** and is preserved transparently as non-qualifying. No autonomous runtime private source repair or organizer receipt is claimed here.
+
+```mermaid
+flowchart LR
+  T["Tirion (PR #1, #7)\nhuman-initiated fixes"] --> S["SonarQube Cloud\nexact-SHA gate"]
+  S --> O["Omega workflow\nadmission + checkpoints"]
+  O --> Q["Local Qwen2.5-0.5B\nauthoritative baseline"]
+  O -. "advisory fixed enum" .-> G["Groq gpt-oss-20b\nReceipt Inspector"]
+  O -. "advisory fixed enum" .-> M["Gemini 2.5 Flash Lite\nHandover Editor"]
+  Q --> D["Read-only SQLite\nmaterial verifier"]
+  G -. "checked against" .-> D
+  M -. "checked against" .-> D
+  D --> R["Morning handover\ndecision first"]
+```
 
 ## What a reviewer can verify
 
 | Question | Evidence | Limit |
 |---|---|---|
-| Did a failed check change the code? | [Initial red check](https://github.com/wiz-abhi/NightShift/runs/158413009301) → [Tirion correction](https://github.com/wiz-abhi/NightShift/commit/80da59f) → [passing PR check](https://github.com/wiz-abhi/NightShift/runs/158416429781) | The Omega review blocked its own approval. A human initiated the repair. |
-| Did the merged code pass? | [Main CI](https://github.com/wiz-abhi/NightShift/actions/runs/51283801713) and [SonarQube analysis](https://sonarcloud.io/api/qualitygates/project_status?analysisId=595a6369-7394-40b0-9dd8-eef174447420) for `be7b0a9` | Later edits require fresh checks. |
+| Did a failed check change the code? | [Initial red check](https://github.com/wiz-abhi/NightShift/runs/158413009301) → [Tirion PR #1 sorting fix (`bc95d1f`)](https://github.com/wiz-abhi/NightShift/commit/bc95d1f) → [passing PR check](https://github.com/wiz-abhi/NightShift/runs/158416429781) (plus [PR #7 ops-status fix (`80da59f`)](https://github.com/wiz-abhi/NightShift/commit/80da59f)) | The Omega review blocked its own approval. A human initiated both repairs. |
+| Did the current candidate pass? | [Main CI](https://github.com/wiz-abhi/NightShift/actions/runs/51310339274/job/158507571630) and [SonarQube analysis](https://sonarcloud.io/api/qualitygates/project_status?analysisId=781dd408-2fd0-4645-a14a-3caa3303c4ea) for `9cf8b2c` (prior merge: `be7b0a9` / [CI](https://github.com/wiz-abhi/NightShift/actions/runs/51283801713)) | Later edits require fresh checks. |
 | Did both model roles run? | [Recorded FAST results](https://github.com/wiz-abhi/NightShift/blob/e7dced9d9b27904ea45f888306a541e7770d3bfc/PLAN.md) for that merge include 10 inspector calls and 2 editor calls across 97 orders. | Accelerated rehearsal only. |
 
 ## Try the crash test first
