@@ -35,4 +35,12 @@ node triage-watch-check.mjs "$session/watch" --source-gate | tee "$session/verif
   if [[ -f cloud.jsonl ]]; then
     node "$root/public-main/tools/report/cloud.mjs" >> morning.md
   fi
+  # Derived views must never replace the verifier verdict or the raw journal.
+  node "$root/public-main/tools/report/dashboard.mjs" . dashboard.html ||
+    echo 'Dashboard unavailable. Keep verified.json and regenerate the report separately.' >&2
+  if evaluation=$(node "$root/public-main/bin/retryledger.mjs" evaluate .); then
+    printf '%s\n' "$evaluation" > evaluation.json
+  else
+    echo 'Evaluation unavailable. Inspect the watch and cloud receipts.' >&2
+  fi
 )

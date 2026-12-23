@@ -1,9 +1,10 @@
 # RetryLedger documentation
 
-[Project overview](../README.md) ? [Run modes](guides/RUN-MODES.md) ? [Verified run](../runs/dac85a18-0021-470a-8a94-4e61b8451920/verified.json)
+[Project overview](../README.md) | [Run modes](guides/RUN-MODES.md) | [Verified run](../runs/dac85a18-0021-470a-8a94-4e61b8451920/verified.json)
 
 ## Run and verify RetryLedger
 
+- [V2 CLI, model evaluation and recovery testing](guides/V2.md)
 - [CI](guides/CI.md)
 - [Long](guides/LONG.md)
 - [Ops status](guides/OPS_STATUS.md)

@@ -11,13 +11,28 @@
 [![Node.js](https://img.shields.io/badge/Node.js-22.18%2B-287A49?logo=nodedotjs&logoColor=white)](package.json)
 [![MIT](https://img.shields.io/badge/license-MIT-101b30)](LICENSE)
 
-[Watch the demo](https://youtu.be/HiDSv4dwsAI) · [Morning report](runs/dac85a18-0021-470a-8a94-4e61b8451920/morning.md) · [Run log](runs/dac85a18-0021-470a-8a94-4e61b8451920/events.jsonl) · [Documentation](docs/README.md)
+[Download dashboard](https://raw.githubusercontent.com/wiz-abhi/NightShift/main/docs/dashboard.html) | [Watch the demo](https://youtu.be/HiDSv4dwsAI) · [Morning report](runs/dac85a18-0021-470a-8a94-4e61b8451920/morning.md) · [Run log](runs/dac85a18-0021-470a-8a94-4e61b8451920/events.jsonl) · [Documentation](docs/README.md)
 
 </div>
 
 A queue can deliver the same job twice if a worker dies before acknowledging it. Rejecting every repeat order creates a second bug. A customer who genuinely needs another shipment loses it.
 
 RetryLedger lets developers rehearse both cases locally. Omega restores the workflow from a checkpoint, and an independent verifier counts the labels in SQLite. The orders and labels are fixtures. No carrier receives a request.
+
+## Explore the run
+
+The submitted build is preserved at [the submitted commit](https://github.com/wiz-abhi/NightShift/tree/bf86baae3e86de1e48dbd0de9d8ef936d641f903). Save the [interactive HTML report](docs/dashboard.html?raw=true) and open it locally to explore all 12 retry incidents without installing anything. The features below were added after the overnight run. Use Node.js 22.18+ and run `npm ci` in this checkout.
+
+```bash
+run=runs/dac85a18-0021-470a-8a94-4e61b8451920
+npm run ledger -- report "$run" dashboard.html
+npm run ledger -- evaluate "$run"
+npm run ledger -- benchmark --iterations 3 --workers 4
+```
+
+Open the [standalone dashboard](tools/report/DASHBOARD.md) locally. To inspect a fresh offline run, use `npm run ledger -- replay my-replay` followed by `npm run ledger -- report my-replay replay.html`. Choose new output names for each run. The [SQLite adapter](src/adapters/README.md) shows how to apply the same retry policy to an inventory job.
+
+[CLI and evidence guide](docs/guides/V2.md) · [Recovery benchmark](benchmarks/README.md)
 
 ## Try the crash test first
 
