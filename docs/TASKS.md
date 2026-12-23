@@ -46,3 +46,10 @@
 - **Judges, Rules, Product, Demo:** independent pre-run scores and physical crash checks recorded in JUDGING_ROUNDS; close bounded delta with exact tests and parent/advisory negative cases. Demo/media polishing stays separate.
 - **Co:** publish candidate, obtain trusted Sonar PR confirmation and matching green main after merge, compare fourteen runtime files by Git blob, then authorize immutable 375-minute wall run. Keep model weights and private auth outside repo.
 - **Root:** registration verified; hold before public video/submission, schedule read-only checks only after actual start. Operator may not answer or modify LONG once running.
+
+### Update: 11:04 IST
+**Verified unattended WALL start, 23 December 2026.** Runtime [7dfa942a](https://github.com/wiz-abhi/NightShift/commit/7dfa942a424d2a481941bbf6defed0779ffd153d); public main [exact green analysis](https://sonarcloud.io/api/qualitygates/project_status?analysisId=d3c45f07-0684-47e9-96c9-839387efd018); run `2e48c6fe-cd04-4df3-bbc7-caa3c255b5c5`. First fsynced `run-start`: 05:33:55.106 UTC / **11:03:55.106 IST**, sequence 1. Independent branch check, production compressed doctor, and the WALL instance’s own one-call real Omega source check all separately passed. WALL check was stamped 05:33:55.043Z, before counted time. [Start record](https://github.com/wiz-abhi/NightShift/blob/evidence/overnight-watch/runs/2e48c6fe-cd04-4df3-bbc7-caa3c255b5c5/START.md). Minimum six hours at 17:03:55 IST; full 375-minute arrival at 17:18:55 IST, plus drain. **IN PROGRESS, not yet qualifying or submitted.**
+
+- Tech: leave source, input, sidecar and original process untouched; use read-only observations.
+- Co + external reviewers: at finish, reconcile result from trace and independent effect store. Never promote interrupted/partial evidence.
+- Demo/Market: optional non-runtime editing while frozen; no public release until user-approved.
