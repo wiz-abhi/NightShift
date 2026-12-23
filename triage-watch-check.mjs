@@ -21,7 +21,7 @@ export const MODEL_ID = `Qwen2.5-0.5B-Instruct-Q4_K_M@${MODEL_HASH}`;
 export const ENDPOINT = 'http://127.0.0.1:18092/v1';
 export const PROVIDER = 'local:receipt-triage';
 export const ordinalCompare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
-export const RUNTIME = [...SOURCES, 'triage/investigate.mjs', 'triage/material-authority.mjs', 'triage-watch.mjs', 'triage-watch-check.mjs', 'gate/exact-sonar.mjs'].sort(ordinalCompare);
+export const RUNTIME = [...SOURCES, 'triage/cloud.mjs', 'triage/investigate.mjs', 'triage/material-authority.mjs', 'triage-watch.mjs', 'triage-watch-check.mjs', 'gate/exact-sonar.mjs'].sort(ordinalCompare);
 export const HANDOVER = 'handover/review.mjs';
 export const HANDOVER_ORDINALS = Object.freeze([10, 97]);
 export const RELEASE_LIMIT = 16 * 1024 * 1024;

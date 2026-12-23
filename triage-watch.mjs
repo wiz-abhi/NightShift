@@ -95,6 +95,8 @@ async function run(dir, mode, configPath, querySource) {
   } finally { closeSync(pinFd); }
   syncDir(dir);
   if (holds.length) return checkWatch(dir);
+  const cloud = config && process.env.RETRYLEDGER_CLOUD === '1'
+    ? (await import('./triage/cloud.mjs')).cloudJournal(join(parent, 'cloud.jsonl'), sha) : null;
   const { runLong } = await import('./long.js');
   const native = config ? await import('./triage/investigate.mjs') : null;
   if (native) assert.equal(native.localModelIdentity, MODEL_ID);
@@ -158,6 +160,10 @@ async function run(dir, mode, configPath, querySource) {
           record('handover', { ordinal, minute, observationId: observation.observationId, status, result: advisory,
             sidecar: probe() }, end.ms);
         }
+        if (cloud) {
+          const verified = result && classifyResult(result, observation, { requireMaterial: true }).state === 'MODEL_AGREED';
+          cloud.enqueue(ordinal, observation, verified ? result.action : null, HANDOVER_ORDINALS.includes(ordinal));
+        }
       } : undefined
     });
     signal.throwIfAborted();
@@ -174,6 +180,7 @@ async function run(dir, mode, configPath, querySource) {
     record('watch-stop', { traceRunId: trace.runId, pinsRechecked: true, traceHashes, sidecar: probe() });
     syncDir(workDir);
     syncDir(dir);
+    await cloud?.finish();
   } finally {
     heartbeat?.stop();
     // A cleanup error must not mask the heartbeat failure reported by the CLI.

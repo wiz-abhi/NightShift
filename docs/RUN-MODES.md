@@ -77,3 +77,11 @@ The optional [PowerShell launcher](../tools/local/watch-wsl.ps1) expects a Linux
 ```
 
 This defaults to a FAST rehearsal. Only append `-Wall` for an intentional qualifying attempt. Each invocation creates a new private directory, probes disk writes and capacity, checks runtime dependencies and model hashes, verifies Sonar admission and runs the independent checker after completion. An exit receipt describes the wrapper process only. Missing exit evidence remains unknown. See the [recording plan](JUDGE-WALKTHROUGH.md) for the separate demo.
+
+## Optional cloud second opinions
+
+Add `-Cloud` to the Windows launcher for Groq inspection and Gemini editorial review. The launcher reads `GROQ_API_KEY` and `GEMINI_API_KEY` from Windows user variables or the current process. Supply at least one. Never commit keys. The launcher pipes credentials to WSL through standard input. The default launcher makes no cloud inference requests.
+
+Only verified samples are eligible. Groq receives synthetic disposition words at up to ten observations. At ordinals 10 and 97 Gemini receives those words and a checked classification. No database rows, IDs or free-form order data are included. The fixed models are Groq openai/gpt-oss-20b and Gemini 2.5 Flash Lite. Provider quotas and billing apply. There are no cloud retries. Each request has an eight-second timeout.
+
+The local Omega workflow and independent SQLite check always run. An absent key, malformed answer, disagreement or outage leaves the local result in place. Cloud calls run in a separate advisory queue with no write access to business actions. The private session contains cloud.jsonl beside the watch, with bounded decisions and status codes. The morning report summarizes the observations that match the verified trace. This supplementary log is self-reported, outside the qualifying evidence and does not authenticate provider usage.
