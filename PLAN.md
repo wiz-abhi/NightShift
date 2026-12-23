@@ -1,7 +1,11 @@
 # NightShift: RetryLedger
 **Living plan • December 23, 2026 • India Standard Time (UTC+05:30)**
 
-## Latest checkpoint: private Kaggle recovery selected (13:10 IST)
+## Latest checkpoint: six-agent code audit before restart
+
+**WALL is on hold until final audited source is tested and admitted.** [Nine-dimension scores, six independent reviews, real defects and scoped repairs](docs/PRE_RESTART_AUDIT.md). Frozen baseline: 110/110 clean tests. Mean 6.76/10, not a hackathon score or evidence of six hours. A private Kaggle doctor on the older release may identify host issues, but does not approve the new release; repin both notebooks and redo the exact native preflight after replacement code, tests and public main gate are verified.
+
+## Prior checkpoint: private Kaggle recovery selected (13:10 IST)
 
 **Attempt 1 is interrupted, not qualified. No second clock has been verified.** The last 92 heartbeat samples were 29.964–30.101 seconds apart through minute 46; the later business batches are absent. No original exit code was recovered. There is no 46-minute timeout in the released launcher. The underlying host/process/I/O cause is unknown; this is not evidence of a universal cloud-platform runtime cap. [Immutable incident](runs/2e48c6fe-cd04-4df3-bbc7-caa3c255b5c5/INTERRUPTED.md).
 
