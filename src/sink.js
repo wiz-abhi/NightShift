@@ -32,7 +32,7 @@ export function openSink(file) {
   if (target !== ':memory:' && /^(?:file|sqlite):/i.test(file.trim())) {
     throw new Error('SQLite URI connection strings are not allowed');
   }
-  const db = new DatabaseSync(target);
+  const db = new DatabaseSync(target); // NOSONAR: validated local file path (NUL-free, URI schemes rejected)
   db.exec(`PRAGMA busy_timeout=5000; PRAGMA synchronous=FULL;
     CREATE TABLE IF NOT EXISTS labels(label INTEGER PRIMARY KEY, source TEXT NOT NULL, intentId TEXT NOT NULL,
       material TEXT NOT NULL, hash TEXT NOT NULL, UNIQUE(source,intentId));
