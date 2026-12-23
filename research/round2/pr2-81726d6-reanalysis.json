@@ -1,0 +1,101 @@
+{
+  "observation_time_utc": "2026-12-23T05:01:35.393Z",
+  "context": {
+    "number": 2,
+    "head": "81726d651fddb3af7ffa1922fb33bbcba9b3154a",
+    "state": "open",
+    "mergeable": true
+  },
+  "provider": {
+    "id": 12526,
+    "slug": "sonarqubecloud",
+    "owner": "SonarSource",
+    "ownerId": 545988,
+    "external_url": "https://sonarcloud.io"
+  },
+  "provider_check": [
+    {
+      "id": 158313836047,
+      "sha": "81726d651fddb3af7ffa1922fb33bbcba9b3154a",
+      "url": "https://github.com/wiz-abhi/NightShift/runs/158313836047",
+      "status": "completed",
+      "conclusion": "success",
+      "completed_at": "2026-12-23T05:00:52Z",
+      "provider": "sonarqubecloud",
+      "owner": "SonarSource",
+      "providerId": 12526,
+      "details_url": "https://sonarcloud.io/dashboard?id=wiz-abhi_NightShift&pullRequest=2"
+    }
+  ],
+  "public_api": "https://api.github.com/repos/wiz-abhi/NightShift/commits/81726d651fddb3af7ffa1922fb33bbcba9b3154a/check-runs?filter=latest&per_page=100",
+  "open_sonar": "https://sonarcloud.io/api/issues/search?pullRequest=2&componentKeys=wiz-abhi_NightShift&ps=50&resolved=false",
+  "closed_sonar": "https://sonarcloud.io/api/issues/search?pullRequest=2&componentKeys=wiz-abhi_NightShift&ps=50&resolved=true",
+  "inventory": {
+    "false": {
+      "count": 0,
+      "issues": []
+    },
+    "true": {
+      "count": 7,
+      "issues": [
+        {
+          "key": "AaKhPfwZGl5p6JeAlmqn",
+          "rule": "javascript:S7773",
+          "status": "CLOSED",
+          "resolution": "FIXED",
+          "component": "wiz-abhi_NightShift:gate/exact-sonar.mjs",
+          "message": "Prefer `Number.NaN` over `NaN`."
+        },
+        {
+          "key": "AaKhPfwZGl5p6JeAlmqo",
+          "rule": "javascript:S7773",
+          "status": "CLOSED",
+          "resolution": "FIXED",
+          "component": "wiz-abhi_NightShift:gate/exact-sonar.mjs",
+          "message": "Prefer `Number.NaN` over `NaN`."
+        },
+        {
+          "key": "AaKhPfxDGl5p6JeAlmqs",
+          "rule": "jssecurity:S8707",
+          "status": "CLOSED",
+          "resolution": "FIXED",
+          "component": "wiz-abhi_NightShift:long-check.js",
+          "message": "Path Traversal via faulty LLM-supplied CLI arguments"
+        },
+        {
+          "key": "AaKhPfxDGl5p6JeAlmqp",
+          "rule": "javascript:S2871",
+          "status": "CLOSED",
+          "resolution": "FIXED",
+          "component": "wiz-abhi_NightShift:long-check.js",
+          "message": "Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically."
+        },
+        {
+          "key": "AaKhPfxDGl5p6JeAlmqq",
+          "rule": "javascript:S2871",
+          "status": "CLOSED",
+          "resolution": "FIXED",
+          "component": "wiz-abhi_NightShift:long-check.js",
+          "message": "Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically."
+        },
+        {
+          "key": "AaKhPfxDGl5p6JeAlmqr",
+          "rule": "jssecurity:S8707",
+          "status": "CLOSED",
+          "resolution": "FIXED",
+          "component": "wiz-abhi_NightShift:long-check.js",
+          "message": "Path Traversal via faulty LLM-supplied CLI arguments"
+        },
+        {
+          "key": "AaKhPfxDGl5p6JeAlmqt",
+          "rule": "jssecurity:S8689",
+          "status": "CLOSED",
+          "resolution": "FIXED",
+          "component": "wiz-abhi_NightShift:long-check.js",
+          "message": "Sensitive Data Disclosure via logs"
+        }
+      ]
+    }
+  },
+  "note": "Exact-SHA check is immutable scoped evidence; issue inventory is a separately observed PR-scoped snapshot and can change after later scans."
+}

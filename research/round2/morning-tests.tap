@@ -1,0 +1,30 @@
+✔ help documents view-only role (84.321791ms)
+✔ FAST counts truthfully, separate CRASH, no fictional release (103.409313ms)
+✔ honest unknown when no shift supplied (117.68064ms)
+✔ no crash block when no crash evidence (111.299553ms)
+✔ nonzero holds request human review, never invent IDs and reasons (105.449758ms)
+✔ LONG completing actual signed schedule still does not imply eligibility (296.032028ms)
+✔ partial LONG explicitly not complete (139.383633ms)
+✔ timeout is not claimed to be post-commit (137.828342ms)
+✔ missing count (101.214005ms)
+✔ negative count (71.485383ms)
+✔ impossible clocks (81.978393ms)
+✔ fake FAST qualification (81.89399ms)
+✔ short completed LONG (106.691401ms)
+✔ nonsensical attempts (74.802783ms)
+✔ unaccepted rendering mode (77.693589ms)
+✔ malicious run ID (91.661092ms)
+✔ same run ID (64.885579ms)
+✔ no new PID (104.964284ms)
+✔ unverified signal (125.339774ms)
+✔ bad attempt row (99.08767ms)
+✔ missing labels (100.965789ms)
+✔ unavailable source is not treated as zero (65.050535ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2492.337343
