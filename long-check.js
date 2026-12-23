@@ -7,6 +7,23 @@ import { digest } from './journal.js';
 import { FAST_MINUTE_MS, LAST_MINUTE, POLICY, SOURCES, WALL_MINUTE_MS, parseTrace } from './long-contract.js';
 import { inspect, verifyLabels } from './verify.js';
 
+const MAX_CLOCK_DRIFT_MS = 5_000;
+const MAX_BATCH_LATENESS_MS = 120_000;
+
+export function assertEventClock(start, event) {
+  const utcDelta = Date.parse(event.at) - Date.parse(start.at);
+  const elapsedDelta = event.elapsedMs - start.elapsedMs;
+  assert.ok(Math.abs(utcDelta - elapsedDelta) <= MAX_CLOCK_DRIFT_MS,
+    `UTC drift at event ${event.seq} (${event.kind})`);
+}
+
+export function assertBatchDeadline(event, minute) {
+  // elapsedMs already uses the scheduling origin; the trace minute is not rebased on the release.
+  const lateMs = event.elapsedMs - minute * WALL_MINUTE_MS;
+  assert.ok(lateMs >= 0, `early ${event.kind} at minute ${minute}`);
+  assert.ok(lateMs <= MAX_BATCH_LATENESS_MS, `late ${event.kind} at minute ${minute}`);
+}
+
 export async function checkLong(dir) {
   return checkArtifacts(name => readFile(join(dir, name)), () => join(dir, 'business.db'));
 }
@@ -33,16 +50,19 @@ async function checkArtifacts(readArtifact, databaseFile) {
   const jsonl = (await readArtifact('events.jsonl')).toString('utf8');
   assert.ok(jsonl.endsWith('\n'), 'incomplete JSONL row');
   const events = jsonl.slice(0, -1).split('\n').map(line => JSON.parse(line));
+  const start = events[0];
+  assert.equal(start?.kind, 'run-start');
   let last = 0;
   for (const [i, event] of events.entries()) {
     assert.equal(event.seq, i + 1);
     assert.equal(event.runId, runId);
     assert.equal(new Date(event.at).toISOString(), event.at);
     assert.ok(Number.isFinite(event.elapsedMs) && event.elapsedMs >= last, 'non-monotonic evidence');
+    if (qualifying) assertEventClock(start, event);
     last = event.elapsedMs;
   }
-  const start = events.shift(), stop = events.pop();
-  assert.equal(start?.kind, 'run-start');
+  events.shift();
+  const stop = events.pop();
   assert.deepEqual([start.mode, start.minuteMs, start.manifestHash], [mode, minuteMs, digest(manifestBytes)]);
   assert.equal(stop?.kind, 'run-stop');
   assert.equal(stop.status, 'drained');
@@ -61,7 +81,8 @@ async function checkArtifacts(readArtifact, databaseFile) {
     assert.equal(release?.kind, 'release');
     assert.equal(release.minute, minute);
     assert.deepEqual(release.ordinals, batch.map(row => row.ordinal));
-    assert.ok(release.elapsedMs >= minute * minuteMs, `early release at minute ${minute}`);
+    if (qualifying) assertBatchDeadline(release, minute);
+    else assert.ok(release.elapsedMs >= minute * minuteMs, `early release at minute ${minute}`);
     const work = [], steps = [], checkpoints = [], deliveries = [];
     let drain;
     while (cursor < events.length) {
@@ -74,6 +95,7 @@ async function checkArtifacts(readArtifact, databaseFile) {
       else deliveries.push(event);
     }
     assert.ok(drain?.executionId, `missing completed Omega batch at minute ${minute}`);
+    if (qualifying) assertBatchDeadline(drain, minute);
     activeMs += drain.elapsedMs - release.elapsedMs;
     assert.ok(!executions.has(drain.executionId));
     executions.add(drain.executionId);

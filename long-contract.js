@@ -27,6 +27,33 @@ export function parseTrace(csv) {
 }
 
 // Timer wakeups are hints; all releases use absolute deadlines from a single origin.
-export async function waitUntil(deadline, now, pause = sleep) {
-  for (let remaining; (remaining = deadline - now()) > 0; ) await pause(Math.ceil(remaining));
+export async function waitUntil(deadline, now, pause = sleep, signal) {
+  try {
+    for (let remaining; (remaining = deadline - now()) > 0; ) {
+      signal?.throwIfAborted();
+      await pause(Math.ceil(remaining), undefined, { signal });
+    }
+  } finally {
+    // Keep the original cancellation reason, not the timer's generic AbortError.
+    signal?.throwIfAborted();
+  }
+}
+
+export class HeartbeatWriteError extends Error {
+  constructor(cause) {
+    super('HEARTBEAT_WRITE_FAILED', { cause });
+  }
+}
+
+export function startHeartbeat(write, intervalMs) {
+  const controller = new AbortController();
+  const stop = () => clearInterval(timer);
+  const timer = setInterval(() => {
+    try { write(); }
+    catch (cause) {
+      stop();
+      controller.abort(new HeartbeatWriteError(cause));
+    }
+  }, intervalMs);
+  return { signal: controller.signal, stop };
 }

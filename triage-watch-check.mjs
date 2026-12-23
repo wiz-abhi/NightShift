@@ -14,6 +14,8 @@ export const SAMPLES = Object.freeze([ [1, 0], [10, 43], [11, 66], [15, 75], [25
   [36, 181], [56, 241], [75, 305], [85, 366], [97, 375] ].map(Object.freeze));
 export const KINDS = ['effect-result', 'attempt-stop', 'ack', 'outcome'];
 export const MODEL_HASH = '74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db';
+// CPU-only llama-server executable, not the runtime archive.
+export const RUNTIME_BINARY_SHA256 = 'cb7033cf8c2a236a31f333666e0d86d31f4abea8df2c74c1792152c455eb56a5';
 export const MODEL_ID = `Qwen2.5-0.5B-Instruct-Q4_K_M@${MODEL_HASH}`;
 export const ENDPOINT = 'http://127.0.0.1:18092/v1';
 export const PROVIDER = 'local:receipt-triage';
@@ -116,12 +118,16 @@ async function hashSidecarFile(path) {
   } finally { closeSync(fd); }
 }
 
+function assertRuntimeBinaryPin(digest) {
+  assert.equal(digest, RUNTIME_BINARY_SHA256, 'declared sidecar binary hash does not match reviewed CPU executable');
+}
+
 export async function readConfig(path) {
   const bytes = readBounded(outsideRepo(path), SMALL_JSON_LIMIT);
   const config = JSON.parse(bytes);
   assert.deepEqual(Object.keys(config).sort(ordinalCompare), ['binary', 'binarySha256', 'model', 'pid', 'sha']);
   assert.match(config.sha, SHA);
-  assert.match(config.binarySha256, HASH);
+  assertRuntimeBinaryPin(config.binarySha256);
   assert.ok(Number.isSafeInteger(config.pid) && config.pid > 1 && config.pid !== process.pid);
   const binary = await hashSidecarFile(config.binary);
   const model = await hashSidecarFile(config.model);
@@ -194,6 +200,7 @@ export function sampleSidecar(config) {
 
 export function assertModelPins(config) {
   assert.equal(config.modelSha256, MODEL_HASH, 'model hash does not match native module');
+  assertRuntimeBinaryPin(config.binarySha256);
   assert.equal(config.actualBinarySha256, config.binarySha256, 'sidecar binary hash mismatch');
 }
 
@@ -440,6 +447,20 @@ export function verifyHandovers(rows, attempts, samples, pin, workflowIds) {
     evidenced: actual === HANDOVER_ORDINALS.length, advisories };
 }
 
+export function assertLocalWatchPin(pin) {
+  assert.match(pin.sha, SHA);
+  assert.equal(pin.modelId, MODEL_ID);
+  assert.equal(pin.endpoint, ENDPOINT);
+  assert.equal(pin.provider, PROVIDER);
+  assert.equal(pin.modelSha256, MODEL_HASH);
+  assert.match(pin.configSha256, HASH);
+  assertRuntimeBinaryPin(pin.binarySha256);
+  assert.ok(int(pin.pid) && pin.pid > 1 && pin.pid !== pin.parentPid);
+  assert.equal(pin.sidecarBuild, 'CPU_ONLY');
+  sidecarIsVerified(pin.entranceSidecar, pin);
+  assert.ok(['ready', 'unavailable'].includes(pin.handoverModule));
+}
+
 export async function checkWatch(dir, { sourceGate = false } = {}) {
   outsideRepo(dir);
   assert.equal(realpathSync(dir), dir);
@@ -450,17 +471,7 @@ export async function checkWatch(dir, { sourceGate = false } = {}) {
   assert.equal(typeof sourceGate, 'boolean');
   assert.ok(int(pin.parentPid) && pin.parentPid > 1);
   if (local) {
-    assert.match(sha, SHA);
-    assert.equal(pin.modelId, MODEL_ID);
-    assert.equal(pin.endpoint, ENDPOINT);
-    assert.equal(pin.provider, PROVIDER);
-    assert.equal(pin.modelSha256, MODEL_HASH);
-    assert.match(pin.configSha256, HASH);
-    assert.match(pin.binarySha256, HASH);
-    assert.ok(int(pin.pid) && pin.pid > 1 && pin.pid !== pin.parentPid);
-    assert.equal(pin.sidecarBuild, 'CPU_ONLY');
-    sidecarIsVerified(pin.entranceSidecar, pin);
-    assert.ok(['ready', 'unavailable'].includes(pin.handoverModule));
+    assertLocalWatchPin(pin);
   } else {
     assert.equal(sha, null);
     assert.equal(pin.entranceSidecar, null);

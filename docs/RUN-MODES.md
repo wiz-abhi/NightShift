@@ -1,0 +1,65 @@
+# Operator quickstart: choose the run you actually want
+
+The fastest path is the [short crash test](../README.md#try-the-crash-test-first); it does not use the sidecar. This page is for operators who specifically want genuine local inference or to attempt a wall-clock run.
+
+## 1. Controlled FAST pilot (real model; never six-hour proof)
+
+This optional path uses **Linux x86-64 CPU**, readable procfs, Bash, Python 3, curl, sha256sum, tar, a free loopback port 18092 and room for a ~491 MB model plus runtime. It does not send prompts to a cloud model. For a short pilot, start at the root of a fresh, clean checkout of the revision you chose and download into a **new** directory outside it. The [tested runtime](https://github.com/ggml-org/llama.cpp/releases/tag/b13642) is MIT; the [pinned publisher model](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/tree/9217f5db79a29953eb74d5343926648285ec7e67) is Apache-2.0. The files are not redistributed here. Before running the block, copy the full 40-character commit SHA from the chosen commit on the [public main history](https://github.com/wiz-abhi/NightShift/commits/main/) or its immutable evidence link, and export it as `EXPECTED_PUBLIC_SHA`. Do not derive that expected value from the local checkout: the comparison is meant to catch testing the wrong branch. Use a fresh clone for a WALL run, and verify a current main-branch Sonar analysis binds the chosen commit; a historical green for another SHA does not qualify.
+
+```bash
+set -euo pipefail
+CHECKOUT="$(pwd -P)"
+SHA="$(git rev-parse --verify HEAD)"
+: "${EXPECTED_PUBLIC_SHA:?Set EXPECTED_PUBLIC_SHA to the independently selected public commit}"
+[[ "$EXPECTED_PUBLIC_SHA" =~ ^[0-9a-f]{40}$ ]] && [[ "$SHA" == "$EXPECTED_PUBLIC_SHA" ]] || { echo "Wrong checkout or invalid expected SHA" >&2; exit 1; }
+[[ -z "$(git status --porcelain)" ]] || { echo "Use a clean checkout" >&2; exit 1; }
+RUNS="$(mktemp -d)"
+ASSETS="$RUNS/assets"
+mkdir -p "$ASSETS/runtime"
+curl -fL 'https://github.com/ggml-org/llama.cpp/releases/download/b13642/llama-b13642-bin-ubuntu-x64.tar.gz' -o "$ASSETS/llama-cpu.tar.gz"
+curl -fL 'https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf' -o "$ASSETS/model-q4.gguf"
+(
+  cd "$ASSETS"
+  printf '%s\n' '2facaca94bc20f10f734bfdc1d27b031cb1f9b1f7d07b996392d109edcd4e36a  llama-cpu.tar.gz' \
+    '74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db  model-q4.gguf' | sha256sum -c -
+  tar -xzf llama-cpu.tar.gz -C runtime
+  printf '%s\n' 'cb7033cf8c2a236a31f333666e0d86d31f4abea8df2c74c1792152c455eb56a5  runtime/llama-b13642/llama-server' | sha256sum -c -
+)
+bash tools/local/watch-local.sh "$ASSETS" "$CHECKOUT" "$SHA" "$RUNS/pilot-startup" -- \
+  node triage-watch.mjs "$RUNS/pilot" --fast-local @CONFIG@
+node triage-watch-check.mjs "$RUNS/pilot"
+```
+
+
+The first directory given to the wrapper is a verified asset directory; the startup evidence directory and the actual run directory are distinct and must both be new. The wrapper substitutes its generated sidecar configuration for the literal `@CONFIG@` argument. If using an environment proxy, keep the loopback exclusions documented in the [watch contract](../TRIAGE-WATCH.md). The first pilot does not query public Sonar by default: use a fresh run with `--source-gate` appended to the FAST command if testing source admission.
+
+## 2. A bounded WALL attempt (Linux on a durable, supervised host)
+
+**Do not start the 375-minute run just to check the demo.** Plain `npm run long` is a deterministic no-model path. For the integrated version, move beyond the temporary pilot: retain the verified assets at their stable canonical paths and choose storage that survives your terminal and will not be cleaned. From the same immutable checkout, in Bash, with `ASSETS`, `SHA`, and `CHECKOUT` as above:
+
+```bash
+# Set WALL_PARENT to an EXISTING, private, durable absolute directory outside the repo.
+: "${WALL_PARENT:?Set WALL_PARENT to your durable absolute directory first}"
+WALL_PARENT="$(cd "$WALL_PARENT" && pwd -P)"
+test "$(git rev-parse --verify HEAD)" = "$SHA" && test "$SHA" = "$EXPECTED_PUBLIC_SHA" || exit 1
+test -z "$(git status --porcelain)" || exit 1
+test ! -e "$WALL_PARENT/startup-01" && test ! -e "$WALL_PARENT/watch-01" || exit 1
+bash tools/local/watch-local.sh "$ASSETS" "$CHECKOUT" "$SHA" "$WALL_PARENT/startup-01" -- \
+  node triage-watch.mjs "$WALL_PARENT/watch-01" --wall-local @CONFIG@
+# Run only after exit. Rechecks the same source SHA; does not retroactively admit the run.
+node triage-watch-check.mjs "$WALL_PARENT/watch-01" --source-gate
+```
+
+Keep parent, sidecar and network namespace alive for **6h15 plus final drain**, not just until the first six hours elapse. Prefer a supervised host that records independent process exit, machine uptime and disk status. An organizer’s qualifying decision is not made by the local CLI.
+
+|What you see|What to do and what NOT to claim|
+|---|---|
+|Source gate unknown/red or sidecar identity unavailable|Read entrance hold in `watch.json`; a negative exit is intentional. Correct prerequisites and start a **fresh** directory. Never substitute another SHA or green PR for the required main analysis.|
+|Raw watch present, no new heartbeat or later expected work|Leave original untouched. Preserve last UTC, trace ordinal and any actual exit; do **not** invent a cause or sign off the time. Clock-only totals do not verify work.|
+|Wall attempt interrupted|Never resume that schedule for a continuous-time claim or add elapsed times together. A new attempt gets a new directory, clock and receipts. The separate CRASH checkpoint proves something narrower.|
+|Checker fails after files were moved|The local checker binds absolute paths, inputs, IDs, hashes and the original host context. Keep original artifacts at the original absolute location. A public redacted projection is evidence for inspection, **not** a portable substitute that must pass the local checker.|
+|Private repair/candidate not approved|Report exactly that. A recognized model response, witnessed effect or green public source gate does not grant approval to change code.|
+
+Publish only reviewed projections; raw runs may contain absolute paths, host/process fields or provider details. The tool neither signs the host nor proves general exactly-once effects in a third-party service. [Local supervisor and troubleshooting](../tools/local/RUN.md) · [Artifact semantics and honest limitations](../TRIAGE-WATCH.md) · [Independent oracle cases](../tools/qa/README.md).
+
+Supporting runbook assembled by Astra from the frozen implementation and operator records; not a Tirion edit or evidence of a completed overnight run.

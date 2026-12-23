@@ -14,3 +14,8 @@ The independent programs do not generate the sponsor runtime, draft its repairs 
 The independent QA harness was initially direct Astra, then a real Sonar ordering warning on PR 1 was corrected through official Tirion Sol medium. The optional offline morning report renderer is a separate direct Astra contribution; its 22 synthetic CLI tests are not six-hour evidence.
 
 The first two reviewed PRs passed exact revision Sonar checks only after genuine issues were fixed through Tirion. [PR2 fixed seven initial issues](../research/round2/pr2-81726d6-reanalysis.json). This supports the source-quality claim; it does not establish an autonomous runtime repair approval.
+
+## Pre-restart audit follow-up (baseline 7dfa942a)
+- **Tirion Sol medium (official CLI, verified privacy opt-outs):** heartbeat-error propagation/cancellation and scoped regression; per-event UTC/monotonic consistency and all-cohort deadline checks with boundary tests; native executable digest enforcement and four tests. Changes were reviewed in three disjoint worktrees.
+- **Direct Astra supporting work:** an independent, read-only-scored business QA suite for six input permutations, malformed inputs and wrong-material negatives; audit writing and operator documentation. The attempted Tirion test-only lane reported no writes, so these material tests are not attributed to it.
+- The frozen public baseline and old unsuccessful WALL were not modified. Code audit scores are not evidence of a full run. Local model work is advisory; autonomous private repair and candidate approval remained unproved.
