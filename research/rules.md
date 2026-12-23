@@ -1,0 +1,28 @@
+# Night Shift | eligibility and submission preflight
+Verified December 23, 2026 (IST). Public evidence only. A checked rule is not a completed entrant action. The live project, not this research document, needs the proof links.
+
+## Clock and eligibility
+- Event window: Dec 17 00:01 IST to Dec 23 23:59 IST (deadline 18:29 UTC). Public schedule indicates registration is open; an authenticated account is not proof of enrollment. Each human must register. Solo or teams of up to four; each person can join one team only. Worldwide, including India. Platform terms require guardian consent for under-18s acting through the platform.
+- Plan before the event if desired, but entrant's code, agents, public GitHub repo and SonarQube project must be new in the window. The *target* repo can be your own, a permitted open-source fork, or a real sample app. Clearly distinguish an authored sample or a preexisting, appropriately licensed target from new competition code. No employer code, data or secrets. Apply OSS license, README and credential hygiene from first commit.
+- Required: Tirion is the **primary build tool**. Other AI assistants are permitted if disclosed in README. Omega must run the project's agents. Keep genuine Tirion build records. Never pass Astra's output off as Tirion's work.
+- Six consecutive hours of real, autonomous Omega runtime **during the event**. An agent may await an answer; answering it counts as touching the run. A no-op observation can be honest; six hours of a dummy sleep/heartbeat demonstrates no meaningful work. No backdated records, staged demos or recycled submissions.
+- Absolute latest six-hour start 17:59 IST leaves zero time to package or submit. Aim by 15:00 IST or sooner; budget one hour for evidence packaging and publication and additional buffer for a failed start. Run a separate crash demo on the same pinned build and a different state directory so the uninterrupted run remains credible.
+
+## README/submission evidence index
+| Artifact | Pass condition |
+|---|---|
+| Original, runnable project | New public repo, OSS license, nonempty application/runtime code, pinned dependencies, clean-checkout instructions, role map, allowed target/source attribution, names-only example env file. |
+| Build provenance | Show a real Tirion planning/build/repair interaction and linked result. Name every auxiliary AI tool used and its actual role. Identify the AI helpers as tools, not registered teammates. |
+| SonarQube Cloud | Link live public project and passing quality gate for main, ideally its analysis/commit SHA. Do not weaken/change the event gate; its exact configuration is not named in public rules. Record issues, actual fixes and subsequent analysis. Do not substitute local tests or a screenshot for the live link. |
+| Omega duration | Link logs under runs/ in the public repo: run ID, real timestamps, elapsed duration >=6h, package versions, pinned SHA, handoffs, actions, externally checkable result IDs, errors/no-ops. Mark meaningful waits; scrub secrets before publication. |
+| Crash evidence | Stop mid-job, restart on persistent state, show the last complete step, first resumed step, and no duplicate finished work. Give a command the judges can rerun; finalists' tests are independently repeated. A quick-run mode is not six-hour evidence. |
+| Demo and feedback | Accessible video <=3:00 showing Tirion building, Omega agents working, gate on real code, and actual stop/resume. Add the links, log and feedback form on the WMD project page. Preserve submission receipt. |
+| Feedback prompts (both tools) | For each sponsor: what actually worked (concrete observation); what failed or caused friction (versions, steps, effect and workaround if known); what specific change would help. Distinguish product defect from integration mistake. Do not invent a negative case. |
+
+## Strategy and authorization
+- Scoring /100: Tirion/Sonar 25, Omega 25, their integration 20 (tie-break), real-team trust 20, demo 10. The strongest integration has Omega read Sonar results, request changes from Tirion, then require Sonar to pass before merging; preserve human review for risky cases.
+- Overall best combined implementation: $1,500; individual sponsor categories $1,000 each. A team can win only one cash category. The best morning report is separate; show evidence links, changes, failures and unresolved owner decisions. Optional keyboard: both X and LinkedIn posts, mention Night Shift, tag Sonar, Future AGI and WeMakeDevs in each and submit both before deadline. Optional hardware draw requires registration and starring Omega by close, not a condition for the main award. Winners planned early January 2027.
+- Owner-visible checkpoints: confirm registration; authorize public repo/license and limited GitHub/Sonar access; personally authenticate model/provider accounts (no credentials in source or logs); approve spending limits if needed; approve public demo/submission or external posts/stars before acting unless specifically authorized. Never edit the user's completed AgentDialer project for this.
+- Specific gate identifier, individual account enrollment and private form fields were not independently visible in reviewed public materials. Record actual values only from the signed-in project or organizer, never infer them from a public Register button.
+
+Sources: [Rules](https://www.wemakedevs.org/hackathons/nightshift/rules) · [Schedule](https://www.wemakedevs.org/hackathons/nightshift/schedule) · [Full rubric, prizes & FAQ](https://www.wemakedevs.org/hackathons/nightshift) · [Sponsor resources](https://www.wemakedevs.org/hackathons/nightshift/resources) · [Platform terms](https://www.wemakedevs.org/terms).
