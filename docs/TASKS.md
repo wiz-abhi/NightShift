@@ -40,3 +40,9 @@
 **Clock:** submission closes 23:59 IST, Dec 23 (18:29 UTC). The 375-minute workload's last mathematical start is 17:44 IST **with no** time for drain, upload or submission; start much earlier. Preregistered files and elapsed Git history are not substitutes for a genuinely completed, uninterrupted run. If a required gate is missed, disclose it.
 
 **Update protocol:** retain stable IDs. When work changes, replace the state and evidence, update the snapshot line and append a timestamped factual entry in PLAN. Preserve recovery boundaries and note exactly which authority supplied each observation. Do not add account IDs, device codes, personal emails, transcripts containing credentials, private workspace paths, or credential files.
+
+### Prelaunch coordination, 10:52 IST
+- **Tech:** finish only the frozen parent/advice integrity correction; archive and run the entire suite and one actual two-role FAST at its exact SHA. Source QA; no relaxed checks or new features.
+- **Judges, Rules, Product, Demo:** independent pre-run scores and physical crash checks recorded in JUDGING_ROUNDS; close bounded delta with exact tests and parent/advisory negative cases. Demo/media polishing stays separate.
+- **Co:** publish candidate, obtain trusted Sonar PR confirmation and matching green main after merge, compare fourteen runtime files by Git blob, then authorize immutable 375-minute wall run. Keep model weights and private auth outside repo.
+- **Root:** registration verified; hold before public video/submission, schedule read-only checks only after actual start. Operator may not answer or modify LONG once running.

@@ -318,19 +318,42 @@ export function entranceHolds(mode, sourceGreen, sidecar, handoverModule) {
     handoverModule !== 'ready' && 'HANDOVER_MODULE_UNAVAILABLE'].filter(Boolean);
 }
 
-const HANDOVER_WORDS = ['SUMMARY', 'CROSSCHECK', 'MANUAL', 'ABSTAIN'];
+const HANDOVER_PLANS = {
+  PASS_OBSERVE: { choice: 'SUMMARY', check: 'one-clean-effect', holds: 0 },
+  REPLAY_WITNESS: { choice: 'CROSSCHECK', check: 'one-effect-replay', holds: 0 },
+  HOLD_REVIEW: { choice: 'MANUAL', check: 'durable-hold', holds: 1 },
+};
+const HANDOVER_WORDS = [...Object.values(HANDOVER_PLANS).map(plan => plan.choice), 'ABSTAIN'];
+const MODEL_RUN_ID = /^workflow_run_[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu;
 
-// Only the agreed receipt fields travel to disk. Guard status is a bounded code,
-// not an authorization; captions, provider text and other extras are discarded.
+// Check provenance independently of the editor. The caller also checks the
+// first-role receipt against the observed ledger. Only advisory fields travel to disk.
 export function sanitizeHandover(raw, upstream, observationId) {
   const { schema, observationId: id, upstreamWorkflowRunId, workflowRunId, role, candidate, decision,
     guardStatus, modelCalls, latencyMs, source } = raw;
+  assert.ok(validId(observationId, /^[A-Za-z0-9_.:-]{1,100}$/u));
   assert.deepEqual([schema, id, upstreamWorkflowRunId, role, source],
     [1, observationId, upstream.workflowRunId, 'handover-editor', 'omega-local-model']);
-  assert.ok(validId(upstreamWorkflowRunId) && validId(workflowRunId) && workflowRunId !== upstreamWorkflowRunId);
-  assert.ok(HANDOVER_WORDS.includes(decision) && (HANDOVER_WORDS.includes(candidate) || (candidate === null && decision === 'ABSTAIN')));
-  assert.ok(validId(guardStatus, /^[A-Za-z][A-Za-z0-9_-]{0,47}$/));
-  assert.ok([0, 1].includes(modelCalls) && (modelCalls === 1 || decision === 'ABSTAIN'));
+  assert.ok(validId(upstreamWorkflowRunId, MODEL_RUN_ID) && validId(workflowRunId, MODEL_RUN_ID) &&
+    workflowRunId !== upstreamWorkflowRunId);
+  assert.deepEqual([upstream.schema, upstream.observationId, upstream.source, upstream.modelId, upstream.status,
+    upstream.validated, upstream.reasonCode, upstream.modelCalls],
+    [1, observationId, source, MODEL_ID, 'ACCEPTED', true, 'INDEPENDENT_EVIDENCE_MATCH', 1]);
+  assert.ok(int(upstream.latencyMs) && upstream.latencyMs <= ATTEMPT_LIMIT_MS);
+  const { action, diagnostic, rawModelLabel } = upstream;
+  assert.ok(typeof action === 'string' && Object.hasOwn(HANDOVER_PLANS, action) &&
+    typeof rawModelLabel === 'string' && Object.hasOwn(ACTIONS, rawModelLabel) && ACTIONS[rawModelLabel] === action);
+  const plan = HANDOVER_PLANS[action];
+  assert.ok(diagnostic?.ok === true && diagnostic.check === plan.check);
+  const matchesPlan = diagnostic.effectRows === 1 && diagnostic.holdRows === plan.holds;
+  assert.ok(matchesPlan || (action === 'HOLD_REVIEW' && int(diagnostic.effectRows) && diagnostic.effectRows <= 2 &&
+    int(diagnostic.holdRows) && diagnostic.holdRows >= 1));
+  assert.ok([0, 1].includes(modelCalls) && (candidate === null || (modelCalls === 1 && HANDOVER_WORDS.includes(candidate))));
+  if (guardStatus === 'ACCEPTED') {
+    assert.ok(matchesPlan && modelCalls === 1 && candidate === plan.choice && decision === plan.choice);
+  } else {
+    assert.deepEqual([guardStatus, decision], ['WITHHELD', 'ABSTAIN']);
+  }
   assert.ok(finite(latencyMs) && latencyMs <= HANDOVER_LIMIT_MS);
   return { schema, observationId: id, upstreamWorkflowRunId, workflowRunId, role, candidate, decision,
     guardStatus, modelCalls, latencyMs, source };

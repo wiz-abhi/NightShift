@@ -114,20 +114,51 @@ test('source-gate unit receipts fail closed for wrong SHA, missing analysis, red
   assert.deepEqual(entranceHolds('WALL_LOCAL', true, { status: 'verified' }, 'ready'), []);
 });
 
-test('handover receipt unit fixtures bind both roles and retain abstentions (no second-role proof)', () => {
+const modelRun = n => `workflow_run_00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const handoverFixture = (observationId, n, [action, rawModelLabel, check, holdRows, choice]) => {
+  const upstream = { schema: 1, observationId, source: 'omega-local-model', modelId: MODEL_ID, action, rawModelLabel,
+    status: 'ACCEPTED', validated: true, reasonCode: 'INDEPENDENT_EVIDENCE_MATCH', workflowRunId: modelRun(n),
+    modelCalls: 1, latencyMs: 100, diagnostic: { ok: true, check, effectRows: 1, holdRows } };
+  const result = { schema: 1, observationId, upstreamWorkflowRunId: upstream.workflowRunId,
+    workflowRunId: modelRun(n + 1), role: 'handover-editor', candidate: choice, decision: choice,
+    guardStatus: 'ACCEPTED', modelCalls: 1, latencyMs: 20, source: 'omega-local-model' };
+  return { upstream, result };
+};
+const cleanHandover = ['PASS_OBSERVE', 'CLEAN', 'one-clean-effect', 0, 'SUMMARY'];
+const replayHandover = ['REPLAY_WITNESS', 'RETRY', 'one-effect-replay', 0, 'CROSSCHECK'];
+const holdHandover = ['HOLD_REVIEW', 'CONFLICT', 'durable-hold', 1, 'MANUAL'];
+
+test('handover receipt unit fixtures bind advice to verified first-role evidence (no second-role proof)', () => {
   assert.deepEqual(HANDOVER_ORDINALS, [10, 97]);
-  const upstream = { workflowRunId: 'fixture-role-one' };
-  const result = { schema: 1, observationId: 'fixture:97', upstreamWorkflowRunId: upstream.workflowRunId,
-    workflowRunId: 'fixture-role-two', role: 'handover-editor', candidate: 'SUMMARY', decision: 'ABSTAIN',
-    guardStatus: 'REJECTED', modelCalls: 1, latencyMs: 123, source: 'omega-local-model' };
-  const check = raw => sanitizeHandover(raw, upstream, result.observationId);
-  assert.deepEqual(check({ ...result, caption: 'not retained', providerTrace: 'not retained' }), result);
-  const noModel = { ...result, candidate: null, modelCalls: 0 };
+  for (const route of [cleanHandover, replayHandover, holdHandover]) {
+    const { upstream, result } = handoverFixture('fixture:97', 1, route);
+    assert.deepEqual(sanitizeHandover(result, upstream, result.observationId), result);
+  }
+  const { upstream, result } = handoverFixture('fixture:10', 1, replayHandover);
+  const check = (raw, parent = upstream) => sanitizeHandover(raw, parent, result.observationId);
+  assert.deepEqual(check({ ...result, accepted: true, caption: 'not retained', providerTrace: 'not retained' }), result);
+  const disagreement = { ...result, candidate: 'SUMMARY', decision: 'ABSTAIN', guardStatus: 'WITHHELD' };
+  assert.deepEqual(check(disagreement), disagreement);
+  const noModel = { ...disagreement, candidate: null, modelCalls: 0 };
   assert.deepEqual(check(noModel), noModel);
-  for (const invalid of [{ ...result, observationId: 'fixture:10' }, { ...result, upstreamWorkflowRunId: 'other' },
-    { ...result, workflowRunId: upstream.workflowRunId }, { ...result, decision: 'APPLY' }, { ...result, guardStatus: 'raw log line' },
-    { ...result, modelCalls: 2 }, { ...result, modelCalls: 0, decision: 'SUMMARY' }, { ...result, latencyMs: Infinity }])
-    assert.throws(() => check(invalid));
+  // A failed editor workflow can withhold even after recording the matching candidate.
+  const failed = { ...disagreement, candidate: result.candidate };
+  assert.deepEqual(check(failed), failed);
+  for (const invalid of [{ ...result, observationId: 'fixture:97' }, { ...result, upstreamWorkflowRunId: modelRun(3) },
+    { ...result, workflowRunId: upstream.workflowRunId }, { ...result, workflowRunId: 'not-a-model-run' },
+    { ...result, decision: 'APPLY' }, { ...disagreement, guardStatus: 'REJECTED' }, { ...result, guardStatus: 'raw log line' },
+    { ...result, candidate: 'SUMMARY', decision: 'SUMMARY' }, { ...result, candidate: 'SUMMARY' },
+    { ...disagreement, accepted: true, decision: 'SUMMARY' }, { ...disagreement, guardStatus: 'ACCEPTED' },
+    { ...result, modelCalls: 2 }, { ...result, modelCalls: 0 }, { ...disagreement, modelCalls: 0 },
+    { ...result, latencyMs: Infinity }]) assert.throws(() => check(invalid), { code: 'ERR_ASSERTION' });
+  for (const invalid of [{ ...upstream, observationId: 'fixture:97' }, { ...upstream, validated: false },
+    { ...upstream, status: 'HOLD', validated: true }, { ...upstream, rawModelLabel: 'CLEAN' },
+    { ...upstream, action: 'PASS_OBSERVE' }, { ...upstream, modelCalls: 0 },
+    { ...upstream, diagnostic: { ...upstream.diagnostic, effectRows: 2 } }])
+    assert.throws(() => check(result, invalid), { code: 'ERR_ASSERTION' });
+  const hold = handoverFixture('fixture:97', 3, holdHandover);
+  const broaderHold = { ...hold.upstream, diagnostic: { ...hold.upstream.diagnostic, holdRows: 2 } };
+  assert.throws(() => sanitizeHandover(hold.result, broaderHold, hold.result.observationId), { code: 'ERR_ASSERTION' });
 });
 
 test('advisory journal unit fixtures distinguish attempts, actual responses and abstentions, and reject repeated IDs', () => {
@@ -135,21 +166,26 @@ test('advisory journal unit fixtures distinguish attempts, actual responses and 
   const sidecar = { status: 'verified', pid: pin.pid, startTicks: 1234, sessionId: 123, cpuTicks: 20 };
   const samples = HANDOVER_ORDINALS.map((ordinal, i) => ({ ordinal, minute: i ? 375 : 43,
     observationId: `fixture:${ordinal}`, state: 'MODEL_AGREED', nextBoundaryWall: 100 + i * 100 }));
-  const attempts = samples.flatMap((sample, i) => [{ seq: 1 + i * 3 }, {
-    seq: 2 + i * 3, ms: 50 + i * 100, wall: 50 + i * 100, sidecar, result: { workflowRunId: `upstream-${i}` }
+  const receipts = samples.map(({ observationId }, i) => handoverFixture(observationId, 2 * i + 1,
+    i ? cleanHandover : replayHandover));
+  const attempts = receipts.flatMap(({ upstream }, i) => [{ seq: 1 + i * 3 }, {
+    seq: 2 + i * 3, ms: 50 + i * 100, wall: 50 + i * 100, sidecar, result: upstream
   }]);
   const advisoryRows = samples.map(({ ordinal, minute, observationId }, i) => ({ kind: 'handover', ordinal, minute, observationId,
     seq: 3 + i * 3, wall: 75 + i * 100, ms: 75 + i * 100, durationMs: 25, parentPid: 600, cpu: { user: 0, system: 0 },
-    sidecar, status: 'valid', result: { schema: 1, observationId, upstreamWorkflowRunId: `upstream-${i}`,
-      workflowRunId: `advisory-${i}`, role: 'handover-editor', candidate: 'SUMMARY', decision: i ? 'ABSTAIN' : 'SUMMARY',
-      guardStatus: i ? 'REJECTED' : 'MATCHED', modelCalls: 1, latencyMs: 20, source: 'omega-local-model' } }));
+    sidecar, status: 'valid', result: i ? { ...receipts[i].result, candidate: 'CROSSCHECK', decision: 'ABSTAIN',
+      guardStatus: 'WITHHELD' } : receipts[i].result }));
   const check = (rows, pinned = pin) => verifyHandovers([...rows, { kind: 'watch-stop', seq: 7 }], attempts, samples,
-    pinned, new Set(['upstream-0', 'upstream-1']));
-  const { attempted, valid, actual, abstained, evidenced } = check(advisoryRows);
-  assert.deepEqual([attempted, valid, actual, abstained, evidenced], [2, 2, 2, 1, true]);
+    pinned, new Set(receipts.map(({ upstream }) => upstream.workflowRunId)));
+  const { advisoryOnly, attempted, valid, actual, abstained, evidenced } = check(advisoryRows);
+  assert.deepEqual([advisoryOnly, attempted, valid, actual, abstained, evidenced], [true, 2, 2, 2, 1, true]);
+  const [first, second] = advisoryRows;
+  const zeroCall = check([first, { ...second, result: { ...second.result, modelCalls: 0, candidate: null } }]);
+  assert.deepEqual([zeroCall.valid, zeroCall.actual, zeroCall.abstained, zeroCall.evidenced], [2, 1, 1, false]);
   assert.equal(check(advisoryRows.map(row => ({ ...row, status: 'unavailable', result: null })),
     { ...pin, handoverModule: 'unavailable' }).attempted, 0);
-  assert.throws(() => check(advisoryRows.map(row => ({ ...row, result: { ...row.result, workflowRunId: 'same-id' } }))));
+  assert.throws(() => check([first, { ...second, result: { ...second.result, workflowRunId: first.result.workflowRunId } }]),
+    /reused handover workflow/);
   assert.throws(() => check([{ ...advisoryRows[0], detail: 'not allowed' }, advisoryRows[1]]));
   assert.throws(() => check([advisoryRows[0], { ...advisoryRows[1], ordinal: 10 }]));
 });
