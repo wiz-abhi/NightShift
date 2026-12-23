@@ -1,15 +1,20 @@
 # Read a watch without touching it
 
+From the checkout root, save the absolute script path before changing directories. Replace the example watch path with the trusted directory you selected. The subshell leaves your checkout directory unchanged.
+
 ```sh
-node tools/ops/status.mjs /absolute/path/to/watch
+status_script="$(pwd -P)/tools/ops/status.mjs"
+(cd /absolute/path/to/watch && node "$status_script")
 ```
+
+The CLI takes no arguments. It reads only from the OS working directory, not from a path argument or environment variable.
 
 Use the **integrated watch output**, not its startup folder or the deterministic trace alone (e.g. `watch-01`, not `watch-01/trace`). It does not need npm packages, network, an API key, model, SQLite access or a running process. It reads a single bounded snapshot, prints a small JSON object and exits. It never starts, resumes, changes or stops a job; it does not inspect processes, read model prompts or send a health check. A fresh read might differ while the original writer appends.
 
 |State|What the files establish|
 |---|---|
 |NOT_STARTED|Directory absent or no recognized entrance artifacts. Not a claim about a process elsewhere.|
-|HELD|An entrance hold was recorded, with no watch or trace started.|
+|HELD|`ENTRANCE_REJECTED` means a recorded entrance hold with no watch journal or trace. `UNSUPPORTED_WATCH_SCHEMA` means the reader cannot interpret the numeric schema; it establishes neither upstream rejection nor whether a run started.|
 |ACTIVE|A complete linked start, trace and heartbeat are recorded, and the last heartbeat is at most 90 seconds old. This **does not establish that a process is alive now.**|
 |STALE|Latest heartbeat (or watch start if none) is over 90 seconds old without a recorded stop. The cause is unknown.|
 |INCOMPLETE|Missing start, inconsistent links, unavailable provider, historical gap over 90s, unsupported snapshot or invalid inputs. A recent later heartbeat does not erase a past gap.|
@@ -25,4 +30,4 @@ Example from an offline copy of the actual interrupted 7dfa942a attempt: source 
 
 Astra-authored operator support. [Full watch semantics](../TRIAGE-WATCH.md) · [Independent main-source gate](../gate/exact-sonar.mjs).
 
-Unsupported numeric schemas also return HELD for operator safety; this is not necessarily a producer-declared hold. No status from this tool certifies the submission.
+No status from this tool certifies the submission.

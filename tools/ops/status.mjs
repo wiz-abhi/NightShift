@@ -44,6 +44,7 @@ function recordGate(g,sha){return g?.decision==='PASS'&&g.gateStatus==='OK'&&g.s
 const allowedModes=new Set(['FAST_OFFLINE','FAST_LOCAL','WALL_LOCAL']);
 const traceKinds=new Set(['run-start','run-stop','release','batch-drained','omega-step','role-work','candidate','retry','attempt-start','attempt-stop','ack','effect-result','outcome','omega-checkpoint']);
 const watchKinds=new Set(['watch-start','heartbeat','attempt-start','attempt-end','handover','watch-stop']);
+// Programmatic callers must supply a trusted, owner-controlled directory.
 export function inspectStatus(input,now=Date.now()){
  const out={state:'INCOMPLETE',reason:'NO_COMPLETE_EVIDENCE',qualification:'NOT_VERIFIED',mode:null,sourceSha:null,
   recordedSourceAdmission:'NOT_ESTABLISHED',runId:null,watchStartUtc:null,startUtc:null,lastHeartbeatUtc:null,heartbeatAgeSeconds:null,
@@ -108,6 +109,7 @@ export function inspectStatus(input,now=Date.now()){
  }catch{return {...out,state:'INCOMPLETE',reason:'INVALID_OR_UNREADABLE_EVIDENCE'};}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
- if(process.argv.length!==3){console.error('Usage: node tools/ops/status.mjs RUN_DIRECTORY');process.exitCode=2}
- else {const o=inspectStatus(process.argv[2]);console.log(JSON.stringify(o,null,2));if(o.state!=='ACTIVE'&&o.state!=='ENDED_UNVERIFIED')process.exitCode=1}
+ if(process.argv.length!==2){console.error('Usage: node /absolute/path/to/tools/ops/status.mjs');process.exitCode=2}
+ // Resolve the fixed dot against the OS working directory, never an argument or PWD.
+ else {const o=inspectStatus('.');console.log(JSON.stringify(o,null,2));if(o.state!=='ACTIVE'&&o.state!=='ENDED_UNVERIFIED')process.exitCode=1}
 }

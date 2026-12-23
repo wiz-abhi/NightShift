@@ -47,7 +47,25 @@ test('partial last line ignored even at split UTF-8; closed invalid row rejected
 test('links and oversize/long line refused',t=>{for(const type of ['sym','hard','size','line']){const d=fixture(t);const p=join(d,'triage.jsonl');
  if(type==='size')write(join(d,'watch.json'),Buffer.alloc(65537));else if(type==='line')appendFileSync(p,'x'.repeat(65537));else{const origin=join(d,'other');write(origin,read(p));rmSync(p);(type==='hard'?linkSync:symlinkSync)(origin,p)}
  assert.equal(run(d).state,'INCOMPLETE')}});
-test('actual user entry point, no logs/tokens/raw directory or unverified PASS',t=>{const d=fixture(t,{stop:true});const r=spawnSync(process.execPath,[cli,d],{encoding:'utf8'});assert.equal(r.status,0);assert.equal(JSON.parse(r.stdout).state,'ENDED_UNVERIFIED');assert.ok(!r.stdout.includes(d));assert.equal(spawnSync(process.execPath,[cli],{encoding:'utf8'}).status,2)});
+test('zero-argument CLI reads only the child cwd and prints the public projection',t=>{
+ const cwd=fixture(t,{stop:true,pin:{workDir:'private-marker'}});
+ const other=fixture(t,{pin:{schema:99}});
+ const r=spawnSync(process.execPath,[cli],{cwd,encoding:'utf8',env:{PWD:other}});
+ assert.equal(r.status,0);assert.equal(r.stderr,'');
+ const result=JSON.parse(r.stdout);
+ assert.equal(result.state,'ENDED_UNVERIFIED');assert.equal(result.runId,id);
+ assert.equal(result.qualification,'NOT_VERIFIED');assert.equal(result.lastDrainedMinute,0);
+ assert.ok(!r.stdout.includes(cwd));assert.ok(!r.stdout.includes(other));
+ assert.doesNotMatch(r.stdout,/private-marker|workDir|startTicks|"pid"/);
+});
+test('CLI rejects all extra arguments without echoing them or emitting status',t=>{
+ const cwd=fixture(t,{stop:true});
+ for(const args of [[cwd],['--help'],[''],['private-marker','extra']]){
+  const r=spawnSync(process.execPath,[cli,...args],{cwd,encoding:'utf8'});
+  assert.equal(r.status,2);assert.equal(r.stdout,'');
+  assert.equal(r.stderr,'Usage: node /absolute/path/to/tools/ops/status.mjs\n');
+ }
+});
 
 test('schema 3 uses the same pinned admission and liveness view, never sample qualification',t=>{
  assert.equal(run(fixture(t,{pin:{schema:3}})).state,'ACTIVE');
