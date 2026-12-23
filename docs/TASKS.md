@@ -53,3 +53,6 @@
 - Tech: leave source, input, sidecar and original process untouched; use read-only observations.
 - Co + external reviewers: at finish, reconcile result from trace and independent effect store. Never promote interrupted/partial evidence.
 - Demo/Market: optional non-runtime editing while frozen; no public release until user-approved.
+
+### Interrupted attempt
+**12:13 IST, Dec 23: first wall attempt interrupted/unqualified.** [Timestamped read-only incident record](https://github.com/wiz-abhi/NightShift/blob/evidence/overnight-watch/runs/2e48c6fe-cd04-4df3-bbc7-caa3c255b5c5/INTERRUPTED.md). Last observed heartbeat 11:49:57 IST (46.04 minutes); no completed run, no 375-minute/6-hour evidence and no submission. Earlier 17:18:55 expected finish applied only to that attempt. Original source and journals preserved; no minutes can carry forward. Any replacement host requires authorization, native preflight and fresh original run ID.

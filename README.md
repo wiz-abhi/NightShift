@@ -1,5 +1,7 @@
 # RetryLedger
 
+> **12:13 IST, Dec 23: first wall attempt interrupted/unqualified.** [Timestamped read-only incident record](https://github.com/wiz-abhi/NightShift/blob/evidence/overnight-watch/runs/2e48c6fe-cd04-4df3-bbc7-caa3c255b5c5/INTERRUPTED.md). Last observed heartbeat 11:49:57 IST (46.04 minutes); no completed run, no 375-minute/6-hour evidence and no submission. Earlier 17:18:55 expected finish applied only to that attempt. Original source and journals preserved; no minutes can carry forward. Any replacement host requires authorization, native preflight and fresh original run ID.
+
 A fulfillment worker commits a shipping label, then dies before acknowledging the message. When the queue delivers it again, does the customer get two labels? If they genuinely request a second label, does that one still get through?
 
 RetryLedger lets you watch both cases against a disposable SQLite app. It uses real worker processes, a real Omega checkpoint and an independent reader of committed effects. No real orders, payments or shipments are created.
