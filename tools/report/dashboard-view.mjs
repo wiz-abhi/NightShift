@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 const escape = value => String(value ?? '').replace(/[&<>"']/g, character => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[character]);
@@ -48,7 +50,7 @@ function timeline(bins) {
       ? `<a href="#incidents" data-window="${bin.start}" aria-label="${label}">${volume}</a>`
       : `<g>${volume}</g>`;
   }).join('');
-  return `<div class="chart-scroll" tabindex="0" aria-label="Scrollable run timeline">
+  return `<div class="chart-scroll" aria-label="Scrollable run timeline">
     <svg viewBox="0 0 940 199" aria-label="Timeline of released deliveries and incidents by trace minute">
       <title>Release and incident counts by trace minute</title><g class="grid">${grid}</g>${bars}
     </svg>
@@ -170,12 +172,14 @@ export function renderDashboard({ trace, start, stop, verified, incidents, bins,
   const mode = trace.mode === 'LONG' ? 'LONG trace' : trace.mode.startsWith('FAST') ? 'FAST · nonqualifying' : escape(trace.mode);
   const incidentTotal = `${count(incidents.length)} ${word(incidents.length, 'incident')}`;
   const metric = (label, value, detail) => `<article><h3>${label}</h3><strong>${value}</strong><p>${detail}</p></article>`;
-  const categories = [...new Set(incidents.map(incident => incident.category))].sort();
+  const categories = [...new Set(incidents.map(incident => incident.category))].sort((a, b) => a.localeCompare(b, 'en'));
+  const styleHash = createHash('sha256').update(styles).digest('base64');
+  const scriptHash = createHash('sha256').update(interaction).digest('base64');
   return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-${styleHash}'; script-src 'sha256-${scriptHash}'; base-uri 'none'; form-action 'none'">
   <title>NightShift | Run dashboard</title><style>${styles}</style>
 </head>
 <body>
@@ -210,7 +214,7 @@ export function renderDashboard({ trace, start, stop, verified, incidents, bins,
         ${bins.filter(bin => bin.incidents).map(bin => `<option value="${bin.start}">Minutes ${span(bin.start, bin.end)}</option>`).join('')}</select></label>
       <button type="button" id="reset">Clear</button></div>
       <p class="results" id="result-count" aria-live="polite">${incidentTotal} recorded</p>
-      ${incidents.length ? `<div class="table-scroll" tabindex="0" aria-label="Scrollable incident table"><table>
+      ${incidents.length ? `<div class="table-scroll" aria-label="Scrollable incident table"><table>
         <thead><tr><th scope="col">Delivery</th><th scope="col">Minute</th><th scope="col">Incident</th><th scope="col">Attempts</th><th scope="col">Outcome</th></tr></thead>
         <tbody id="incident-rows">${rows(incidents)}</tbody></table></div>` : ''}
       <p id="empty-filter" hidden>No incidents match these filters.</p>

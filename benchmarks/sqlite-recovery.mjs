@@ -121,7 +121,7 @@ async function concurrentDuplicates({ dir, file, workers, spawn }) {
   }));
   const dispositions = (await Promise.all(children.map(completed))).flat();
   const elapsedMs = performance.now() - started;
-  assert.deepEqual(dispositions.toSorted(), ['CREATED', ...Array(workers - 1).fill('REPLAY')]);
+  assert.deepEqual(dispositions.toSorted((a, b) => a.localeCompare(b, 'en')), ['CREATED', ...Array(workers - 1).fill('REPLAY')]);
   assert.equal(new Set(children.map(child => child.pid)).size, workers);
   return {
     workers: children.map((child, index) => ({ pid: child.pid, disposition: dispositions[index] })),

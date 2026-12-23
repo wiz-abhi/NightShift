@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-NkzMXFtFTOeJtRJENMxir7CQvtFoAyV65zgpCpYX3SQ='; script-src 'sha256-wWgNJBFwGiENsm6V+XYG1LSBD4oneCrZ95oNUef2F5I='; base-uri 'none'; form-action 'none'">
   <title>NightShift | Run dashboard</title><style>
   :root{color-scheme:light;--ink:#202537;--muted:#566172;--line:#e2e6ed;--surface:#fff;--paper:#f6f8fb;--blue:#4055bd;--mint:#187556;--amber:#845507;--mono:ui-monospace,Consolas,monospace}
   *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif}
@@ -56,7 +56,7 @@
     <section class="panel" id="timeline" aria-labelledby="timeline-heading">
       <div class="panel-head"><div><h2 id="timeline-heading">Run timeline</h2><p>Scheduled trace minutes · through minute 375</p></div>
       <div class="legend"><span><i></i>Released</span><span><i class="incident"></i>Incidents</span></div></div>
-      <div class="chart-scroll" tabindex="0" aria-label="Scrollable run timeline">
+      <div class="chart-scroll" aria-label="Scrollable run timeline">
     <svg viewBox="0 0 940 199" aria-label="Timeline of released deliveries and incidents by trace minute">
       <title>Release and incident counts by trace minute</title><g class="grid"><line x1="46" x2="925" y1="160" y2="160"/>
       <text x="34" y="164" text-anchor="end">0</text><line x1="46" x2="925" y1="123.5" y2="123.5"/>
@@ -129,7 +129,7 @@
         <option value="30">Minutes 30–59</option><option value="60">Minutes 60–89</option><option value="90">Minutes 90–119</option><option value="120">Minutes 120–149</option><option value="180">Minutes 180–209</option><option value="210">Minutes 210–239</option><option value="240">Minutes 240–269</option><option value="270">Minutes 270–299</option><option value="300">Minutes 300–329</option><option value="360">Minutes 360–375</option></select></label>
       <button type="button" id="reset">Clear</button></div>
       <p class="results" id="result-count" aria-live="polite">12 incidents recorded</p>
-      <div class="table-scroll" tabindex="0" aria-label="Scrollable incident table"><table>
+      <div class="table-scroll" aria-label="Scrollable incident table"><table>
         <thead><tr><th scope="col">Delivery</th><th scope="col">Minute</th><th scope="col">Incident</th><th scope="col">Attempts</th><th scope="col">Outcome</th></tr></thead>
         <tbody id="incident-rows"><tr data-category="Ack loss" data-bin="30">
       <td><span class="ordinal">#10</span><details><summary>delivery-10</summary>
