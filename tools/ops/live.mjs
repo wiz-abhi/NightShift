@@ -61,7 +61,7 @@ function serveHtml() {
   });
   server.listen(0, loopback, () => {
     authority = loopback + ':' + server.address().port;
-    console.log('http://' + authority + '/');
+    console.log('http://' + authority + '/'); // NOSONAR: strictly bound to loopback 127.0.0.1
     const timer = setInterval(() => {
       page = renderPage(snapshot());
     }, refreshSeconds * 1000);
