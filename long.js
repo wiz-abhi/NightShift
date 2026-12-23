@@ -19,7 +19,9 @@ const receipt = ({ ordinal, lines }) => ({ source: 'uci-trace', orderId: `order-
 const injection = ordinal => ordinal % POLICY.ackLossEvery === 0 ? 'post-commit-ack-loss'
   : ordinal % POLICY.duplicateEvery === 0 ? 'duplicate-delivery' : 'none';
 
-export async function runLong(dir, { fast = false } = {}) {
+export async function runLong(dir, { fast = false, afterBatchDrained, observeOrdinals = [], afterObservation } = {}) {
+  const selected = new Set(observeOrdinals);
+  const workDir = resolve(dir);
   const mode = fast ? 'FAST_NOT_QUALIFYING' : 'LONG', minuteMs = fast ? FAST_MINUTE_MS : WALL_MINUTE_MS;
   const runId = randomUUID(), sources = {};
   await mkdir(dir, { mode: 0o700 }); // Exclusive: never overwrite or silently resume an old ledger.
@@ -44,7 +46,7 @@ export async function runLong(dir, { fast = false } = {}) {
   let fd;
   try {
     fd = openSync(join(dir, 'events.jsonl'), 'ax', 0o600);
-    let seq = 0, origin, activeMs = 0, batchMinute, expected = [];
+    let seq = 0, origin, activeMs = 0, batchMinute, expected = [], observed, notified = false;
     const elapsed = () => performance.now() - origin;
     const record = (kind, data = {}) => {
       const event = { ...data, kind, runId, seq: ++seq, at: new Date().toISOString(), elapsedMs: elapsed() };
@@ -68,7 +70,7 @@ export async function runLong(dir, { fast = false } = {}) {
         for (const { ordinal, event, injection } of plan) {
           const details = { ordinal, minute: batchMinute, eventId: event.eventId };
           record('candidate', { ...details, event, injection });
-          let disposition;
+          let disposition, committed, stopped, replayed, ack;
           const limit = injection === 'none' ? 1 : POLICY.maxAttempts;
           for (let attempt = 1; attempt <= limit; attempt++) {
             const delivery = { ...details, attempt };
@@ -76,16 +78,22 @@ export async function runLong(dir, { fast = false } = {}) {
             record('attempt-start', delivery);
             disposition = sink.receive({ ...event, attempt });
             attempts++;
-            record('effect-result', { ...delivery, disposition });
+            const effect = record('effect-result', { ...delivery, disposition });
+            if (attempt === 1) committed = effect;
+            else replayed = effect;
             if (disposition === 'HOLD') {
               record('outcome', { ...details, status: 'held' });
               throw new Error(`trace candidate ${ordinal} entered HOLD`);
             }
             if (attempt === 1 && injection === 'post-commit-ack-loss') {
-              record('attempt-stop', { ...delivery, reason: injection, synthetic: true });
-            } else record('ack', delivery);
+              stopped = record('attempt-stop', { ...delivery, reason: injection, synthetic: true });
+            } else ack = record('ack', delivery);
           }
-          record('outcome', { ...details, status: 'finalized', disposition });
+          const outcome = record('outcome', { ...details, status: 'finalized', disposition });
+          if (afterBatchDrained && !notified && !observed && committed?.disposition === 'CREATED' &&
+              stopped && replayed?.disposition === 'REPLAY' && ack?.attempt === 2) {
+            observed = { receipt: event, events: [committed, stopped, replayed, ack, outcome] };
+          }
         }
         return { finalized: plan.length, attempts };
       }),
@@ -114,6 +122,25 @@ export async function runLong(dir, { fast = false } = {}) {
         if (result.status !== 'succeeded') throw new Error(`Omega failed at minute ${minute}: ${result.status}`);
         const drain = record('batch-drained', { minute, executionId: result.id });
         activeMs += drain.elapsedMs - release.elapsedMs;
+        if (observed && !notified) {
+          notified = true;
+          await afterBatchDrained(structuredClone({ ...observed, drain }));
+        }
+        if (afterObservation && batch.some(row => selected.has(row.ordinal))) {
+          // Use only records already written and synced, after the independent Verifier step.
+          const ledger = (await readFile(join(workDir, 'events.jsonl'), 'utf8')).trimEnd().split('\n').map(JSON.parse);
+          for (const { ordinal } of batch.filter(row => selected.has(row.ordinal))) {
+            const issued = ledger.find(e => e.kind === 'candidate' && e.ordinal === ordinal && e.minute === minute);
+            if (!issued || issued.seq >= drain.seq) throw new Error('missing issued observation receipt');
+            const { source, eventId, intentId, orderId } = issued.event;
+            const events = ledger.filter(e => e.seq > issued.seq && e.seq < drain.seq &&
+              e.ordinal === ordinal && e.minute === minute && e.eventId === eventId &&
+              ['effect-result', 'attempt-stop', 'ack', 'outcome'].includes(e.kind));
+            await afterObservation({ ordinal, drain: structuredClone(drain), workDir, observation: {
+              observationId: `${runId}:${ordinal}`, receipt: { source, eventId, intentId, orderId }, events
+            } });
+          }
+        }
       }
       await waitUntil(origin + LAST_MINUTE * minuteMs, () => performance.now());
       for (const name of SOURCES) if (digest(await readFile(sourceUrl(name))) !== sources[name])
