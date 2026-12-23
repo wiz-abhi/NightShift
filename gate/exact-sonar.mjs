@@ -18,10 +18,10 @@ function record(value) {
 function timestamp(value) {
   // Sonar dates use offsets such as +0000; accept ISO offsets and UTC too.
   const pattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:?\d{2})$/;
-  if (!matches(value, pattern)) return NaN;
+  if (!matches(value, pattern)) return Number.NaN;
   const day = Date.parse(`${value.slice(0, 10)}T00:00:00Z`);
   if (!Number.isFinite(day) || new Date(day).toISOString().slice(0, 10) !== value.slice(0, 10) ||
-      Number(value.slice(11, 13)) > 23) return NaN;
+      Number(value.slice(11, 13)) > 23) return Number.NaN;
   return Date.parse(value);
 }
 
@@ -63,10 +63,21 @@ async function readJson(url, fetchImpl, signal) {
   }
 }
 
-export async function verifySonarGate({
-  sha, projectKey = 'wiz-abhi_NightShift', branch = 'main',
-  fetchImpl = globalThis.fetch, timeoutMs = 5000,
-} = {}) {
+export async function verifySonarGate(options = {}) {
+  let sha, projectKey, branch, fetchImpl, timeoutMs;
+  try {
+    if (!record(options)) return { decision: 'HOLD', reason: 'invalid options' };
+    if (['pullRequest', 'pr', 'pullRequestNumber'].some(key => Object.hasOwn(options, key))) {
+      return { decision: 'HOLD', reason: 'PR-scoped evidence for this SHA is not established' };
+    }
+    if ('scope' in options && options.scope !== 'branch') {
+      return { decision: 'HOLD', reason: 'unsupported scope: expected branch' };
+    }
+    ({ sha, projectKey = 'wiz-abhi_NightShift', branch = 'main',
+      fetchImpl = globalThis.fetch, timeoutMs = 5000 } = options);
+  } catch {
+    return { decision: 'HOLD', reason: 'invalid options' };
+  }
   const subject = { sha, projectKey, branch };
   const hold = (reason, details) => ({ decision: 'HOLD', reason, ...subject, ...details });
   if (!matches(sha, SHA)) return hold('invalid SHA: expected 40 hex characters');

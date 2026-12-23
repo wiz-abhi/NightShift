@@ -1,14 +1,19 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { constants, lstatSync, readdirSync, realpathSync } from 'node:fs';
+import { open, readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { digest } from './journal.js';
 import { FAST_MINUTE_MS, LAST_MINUTE, POLICY, SOURCES, WALL_MINUTE_MS, parseTrace } from './long-contract.js';
 import { inspect, verifyLabels } from './verify.js';
 
-// Read-only. No Omega, runner, sink handler, or reported receipt status is used as an effect oracle.
 export async function checkLong(dir) {
-  const manifestBytes = await readFile(join(dir, 'manifest.json'));
+  return checkArtifacts(name => readFile(join(dir, name)), () => join(dir, 'business.db'));
+}
+
+// Read-only. No Omega, runner, sink handler, or reported receipt status is used as an effect oracle.
+async function checkArtifacts(readArtifact, databaseFile) {
+  const manifestBytes = await readArtifact('manifest.json');
   const manifest = JSON.parse(manifestBytes.toString('utf8'));
   const { runId, mode, minuteMs, sources } = manifest;
   assert.equal(manifest.schema, 1);
@@ -17,14 +22,15 @@ export async function checkLong(dir) {
   assert.ok(qualifying || mode === 'FAST_NOT_QUALIFYING');
   assert.equal(minuteMs, qualifying ? WALL_MINUTE_MS : FAST_MINUTE_MS);
   assert.deepEqual(manifest.policy, POLICY);
-  assert.deepEqual(Object.keys(sources).sort(), [...SOURCES].sort());
+  const compareFileNames = (a, b) => a.localeCompare(b, 'en');
+  assert.deepEqual(Object.keys(sources).sort(compareFileNames), [...SOURCES].sort(compareFileNames));
   let trace;
   for (const path of SOURCES) {
-    const bytes = await readFile(join(dir, 'inputs', path));
+    const bytes = await readArtifact(`inputs/${path}`);
     assert.equal(digest(bytes), sources[path], `snapshot hash mismatch: ${path}`);
     if (path === 'data/trace.csv') trace = parseTrace(bytes.toString('utf8'));
   }
-  const jsonl = await readFile(join(dir, 'events.jsonl'), 'utf8');
+  const jsonl = (await readArtifact('events.jsonl')).toString('utf8');
   assert.ok(jsonl.endsWith('\n'), 'incomplete JSONL row');
   const events = jsonl.slice(0, -1).split('\n').map(line => JSON.parse(line));
   let last = 0;
@@ -126,7 +132,7 @@ export async function checkLong(dir) {
   assert.equal(cursor, events.length, 'unexpected events after final drain');
   assert.equal(stop.activeMs, activeMs, 'active duration must agree with releases and drains');
 
-  const file = join(dir, 'business.db');
+  const file = databaseFile();
   const { labels, envelopes } = verifyLabels(file, expected);
   const rows = inspect(file);
   const envelopeById = new Map(rows.envelopes.map(row => [row.eventId, row]));
@@ -147,9 +153,82 @@ export async function checkLong(dir) {
     attempts, retries, ackLosses, acks, lastMinute: LAST_MINUTE };
 }
 
+function cliArtifacts(name) {
+  assert.ok(name.length <= 255 && /^\.?[A-Za-z0-9_-]/.test(name) && !/[^A-Za-z0-9_.-]/.test(name) &&
+    !name.endsWith('.') && !/^(?:con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|$)/i.test(name));
+  const project = realpathSync(fileURLToPath(new URL('.', import.meta.url)));
+  assert.equal(realpathSync('.'), project);
+  const entry = readdirSync(project, { withFileTypes: true }).find(entry => entry.name === name);
+  assert.ok(entry?.isDirectory());
+  const dir = join(project, entry.name);
+  assert.ok(lstatSync(dir).isDirectory() && realpathSync(dir) === dir);
+
+  const checkedFile = file => {
+    const stat = lstatSync(file, { bigint: true });
+    // Canonical equality excludes linked parent directories as well as linked files.
+    assert.ok(stat.isFile() && stat.nlink === 1n && realpathSync(file) === file);
+    return stat;
+  };
+  const sameFile = (actual, expected) =>
+    actual.isFile() && actual.nlink === 1n && actual.dev === expected.dev && actual.ino === expected.ino;
+  const artifacts = new Map();
+  for (const key of ['manifest.json', 'events.jsonl', ...SOURCES.map(path => `inputs/${path}`), 'business.db']) {
+    const file = join(dir, key);
+    artifacts.set(key, { file, stat: checkedFile(file) });
+  }
+
+  const database = () => {
+    const { file, stat } = artifacts.get('business.db');
+    assert.ok(sameFile(checkedFile(file), stat));
+    // A drained run uses no SQLite sidecars; reject even dangling links at these names.
+    for (const suffix of ['-journal', '-wal', '-shm'])
+      assert.equal(lstatSync(file + suffix, { throwIfNoEntry: false }), undefined);
+    return file;
+  };
+  database();
+  return [async key => {
+    const { file, stat } = artifacts.get(key);
+    assert.ok(sameFile(checkedFile(file), stat));
+    const handle = await open(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+    try {
+      assert.ok(sameFile(await handle.stat({ bigint: true }), stat));
+      return await handle.readFile();
+    } finally { await handle.close(); }
+  }, database];
+}
+
+function publicSummary(report) {
+  const { runId, mode } = report;
+  assert.ok(typeof runId === 'string' && runId.length === 36 &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(runId));
+  assert.ok(mode === 'LONG' || mode === 'FAST_NOT_QUALIFYING');
+  const qualifying = mode === 'LONG';
+  const duration = value => {
+    assert.ok(Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER);
+    return value;
+  };
+  const count = value => {
+    assert.ok(Number.isSafeInteger(value) && value >= 0);
+    return value;
+  };
+  return { runId, mode: qualifying ? 'LONG' : 'FAST_NOT_QUALIFYING', qualifying,
+    elapsedMs: duration(report.elapsedMs), activeMs: duration(report.activeMs), idleMs: duration(report.idleMs),
+    finalized: count(report.finalized), held: count(report.held), pending: count(report.pending),
+    attempts: count(report.attempts), retries: count(report.retries), ackLosses: count(report.ackLosses),
+    acks: count(report.acks), lastMinute: LAST_MINUTE };
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (process.argv.length !== 3) {
     console.error('usage: node long-check.js RUN_DIRECTORY');
     process.exitCode = 2;
-  } else console.log(JSON.stringify(await checkLong(process.argv[2]), null, 2));
+  } else {
+    try {
+      const report = await checkArtifacts(...cliArtifacts(process.argv[2]));
+      console.log(JSON.stringify(publicSummary(report), null, 2));
+    } catch {
+      console.error('Unable to verify run directory.');
+      process.exitCode = 1;
+    }
+  }
 }

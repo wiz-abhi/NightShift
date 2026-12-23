@@ -27,7 +27,7 @@ function assertHold(result, reason) {
 
 test('binds a nonfirst full-SHA match to its analysis gate on the requested branch', async () => {
   const { calls, verify } = fixture({ analyses: [analysis('stale', stale), analysis('exact', sha.toUpperCase())] }, gate('OK'));
-  assert.deepEqual(await verify({ projectKey: 'org:RetryLedger', branch: 'release/one' }), {
+  assert.deepEqual(await verify({ projectKey: 'org:RetryLedger', branch: 'release/one', scope: 'branch' }), {
     decision: 'PASS', reason: 'quality gate OK for exact SHA', sha,
     projectKey: 'org:RetryLedger', branch: 'release/one', analysisId: 'exact', gateStatus: 'OK',
   });
@@ -81,6 +81,45 @@ test('rejects invalid inputs before any request', async () => {
   assert.equal(calls.length, 0);
 });
 
+test('holds PR requests without consulting branch evidence', async () => {
+  const secondHead = 'fedcba9876543210fedcba9876543210fedcba98';
+  const { verify, calls } = fixture({ analyses: [analysis('first'), analysis('second', secondHead)] }, gate('OK'));
+  for (const options of [
+    { pullRequest: 1 }, { pullRequest: 2, sha: secondHead, branch: 'feature/two', scope: 'branch' },
+    { pullRequest: '' }, { pullRequest: null }, { pullRequest: undefined },
+    { pr: 1 }, { pr: undefined }, { pullRequestNumber: 2 }, { pullRequestNumber: null },
+  ]) {
+    assert.deepEqual(await verify(options), {
+      decision: 'HOLD', reason: 'PR-scoped evidence for this SHA is not established',
+    });
+  }
+  assert.equal(calls.length, 0);
+});
+
+test('holds on unsupported explicit scopes before fetching', async () => {
+  const { verify, calls } = fixture({ analyses: [analysis('exact')] }, gate('OK'));
+  for (const scope of ['pr', 'pullRequest', 'tag', '', null, undefined, 1]) {
+    assertHold(await verify({ scope }), /unsupported scope/);
+  }
+  assert.equal(calls.length, 0);
+});
+
+test('holds on invalid options passed directly to the exported API', async () => {
+  for (const options of [null, [], 1, 'branch', true, () => ({ sha })]) {
+    assertHold(await verifySonarGate(options), /invalid options/);
+  }
+  let fetchCalls = 0;
+  assertHold(await verifySonarGate({
+    sha,
+    fetchImpl: async () => {
+      fetchCalls++;
+      throw new Error('unexpected request');
+    },
+    get scope() { throw new Error('unreadable'); },
+  }), /invalid options/);
+  assert.equal(fetchCalls, 0);
+});
+
 test('times out and aborts a fetch that ignores cancellation', async () => {
   const { verify, calls } = fixture(() => new Promise(() => {}));
   assertHold(await verify({ timeoutMs: 10 }), /analysis search timeout/);
@@ -114,6 +153,7 @@ test('holds on tied or invalid timestamps and on conflicting use of one id', asy
   for (const [analyses, reason] of [
     [[analysis('a'), analysis('b', sha, '2025-04-02T12:00:00+0200')], /ambiguous.*tied/],
     [[analysis('a'), analysis('b', sha, '2025-02-30T10:00:00Z')], /ambiguous.*timestamp/],
+    [[analysis('a', sha, 'not-a-timestamp'), analysis('b')], /ambiguous.*timestamp/],
     [[analysis('a'), analysis('a', stale)], /inconsistent.*id/],
   ]) {
     const { verify, calls } = fixture({ analyses }, gate('OK'));
