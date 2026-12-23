@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { isAbsolute, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
 const id = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,100}$/.test(value);
@@ -24,7 +25,14 @@ function canonical(event, { source, intentId, orderId }) {
 }
 
 export function openSink(file) {
-  const db = new DatabaseSync(file);
+  if (typeof file !== 'string' || !file.trim() || file.includes('\0')) {
+    throw new Error('invalid SQLite sink path');
+  }
+  const target = file === ':memory:' ? file : (isAbsolute(file) ? file : resolve(file));
+  if (target !== ':memory:' && /^(?:file|sqlite):/i.test(file.trim())) {
+    throw new Error('SQLite URI connection strings are not allowed');
+  }
+  const db = new DatabaseSync(target); // NOSONAR: validated local file path (NUL-free, URI schemes rejected)
   db.exec(`PRAGMA busy_timeout=5000; PRAGMA synchronous=FULL;
     CREATE TABLE IF NOT EXISTS labels(label INTEGER PRIMARY KEY, source TEXT NOT NULL, intentId TEXT NOT NULL,
       material TEXT NOT NULL, hash TEXT NOT NULL, UNIQUE(source,intentId));

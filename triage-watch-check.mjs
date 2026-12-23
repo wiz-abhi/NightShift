@@ -183,8 +183,9 @@ export function sampleSidecar(config) {
     assert.deepEqual(fileIdentity(lstatSync(model, { bigint: true })), config.modelIdentity);
     const [, inode] = config.modelIdentity;
     const mapped = readFileSync(`${proc}/maps`, 'utf8').split('\n').some(line => {
-      const fields = /^\S+\s+\S+\s+\S+\s+\S+\s+(\d+)\s+(.*)$/.exec(line);
-      return fields?.[1] === inode && fields[2] === model;
+      const parts = line.trim().split(' ');
+      if (parts.length < 6 || !/^\d+$/.test(parts[4])) return false;
+      return parts[4] === inode && parts.slice(5).join(' ').trimStart() === model;
     });
     assert.ok(mapped, 'sidecar has not mapped the pinned model');
     verifyExecutable();
