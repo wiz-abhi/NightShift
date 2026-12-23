@@ -9,7 +9,7 @@ import { tool } from '@future-agi/omega-sdk';
 import { InMemoryMemoryStore } from '@future-agi/omega-memory';
 import { digest } from './journal.js';
 import { FAST_MINUTE_MS, LAST_MINUTE, POLICY, SOURCES, WALL_MINUTE_MS, parseTrace, waitUntil } from './long-contract.js';
-import { checkLong } from './long-check.js';
+import { assertBatchDeadline, assertEventClock, checkLong } from './long-check.js';
 import { openSink } from './sink.js';
 import { verifyLabels } from './verify.js';
 
@@ -49,12 +49,17 @@ export async function runLong(dir, { fast = false, afterBatchDrained, observeOrd
   let fd;
   try {
     fd = openSync(join(dir, 'events.jsonl'), 'ax', 0o600);
-    let seq = 0, origin, activeMs = 0, batchMinute, expected = [], observed, notified = false;
+    let seq = 0, origin, start, activeMs = 0, batchMinute, expected = [], observed, notified = false;
     const elapsed = () => performance.now() - origin;
     const record = (kind, data = {}) => {
-      const event = { ...data, kind, runId, seq: ++seq, at: new Date().toISOString(), elapsedMs: elapsed() };
+      const event = { ...data, kind, runId, seq: seq + 1, at: new Date().toISOString(), elapsedMs: elapsed() };
+      if (!fast && start && !(kind === 'run-stop' && data.status === 'failed')) {
+        assertEventClock(start, event);
+        if (kind === 'release' || kind === 'batch-drained') assertBatchDeadline(event, data.minute);
+      }
       writeFileSync(fd, `${JSON.stringify(event)}\n`);
       fsyncSync(fd);
+      seq = event.seq;
       return event;
     };
     const role = (name, inputFrom, execute) => toolStep(name, tool({ name,
@@ -115,7 +120,7 @@ export async function runLong(dir, { fast = false, afterBatchDrained, observeOrd
     } });
 
     origin = performance.now();
-    record('run-start', { mode, minuteMs, manifestHash: digest(manifest) });
+    start = record('run-start', { mode, minuteMs, manifestHash: digest(manifest) });
     try {
       for (const [minute, batch] of batches) {
         await waitUntil(origin + minute * minuteMs, () => performance.now(), undefined, signal);

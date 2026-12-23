@@ -67,3 +67,13 @@ Supporting runbook assembled by Astra from the frozen implementation and operato
 For a non-authoritative single-read snapshot, use [operator status](OPS_STATUS.md); an unsupported numeric watch schema is held locally (`UNSUPPORTED_WATCH_SCHEMA`), not a verdict that the original runner refused admission. For a definitive closed-file review use the native checker and [schema-specific portability](PORTABLE_EVIDENCE.md). Understand the [v3 scoped material witness](SAMPLE-MATERIAL.md) before interpreting the ten inspector slots. [Public PR review](PR_QUALITY.md) and [CI](CI.md) check proposed revisions; both are separate from WALL source admission and from six-hour evidence.
 
 The historical filename `node triage/live-smoke.mjs` now runs only a **synthetic negative control**, with no arguments. Its self-authored clean/replay/conflict examples have no independently issued trace material and must return HOLD without any model call. A passing result is evidence of refusal, not inference or six-hour proof. Use the FAST local instructions above to see genuine model work.
+
+## Windows with Ubuntu WSL2
+
+The optional [PowerShell launcher](../tools/local/watch-wsl.ps1) expects a Linux workspace containing a clean public-main clone named `public-main` with dependencies installed, the verified `assets` directory above and Node in `node-v22.22.2-linux-x64/bin`. Use an absolute Linux path without spaces. The Ubuntu system clock must report synchronization through timedatectl. Keep the machine plugged in, lid open and the dedicated terminal running. The temporary Windows sleep request cannot prevent a reboot, manual sleep or power loss.
+
+```powershell
+.\tools\local\watch-wsl.ps1 -Root /home/yourname/retry-review -ExpectedSha $ExpectedPublicSha
+```
+
+This defaults to a FAST rehearsal. Only append `-Wall` for an intentional qualifying attempt. Each invocation creates a new private directory, probes disk writes and capacity, checks runtime dependencies and model hashes, verifies Sonar admission and runs the independent checker after completion. An exit receipt describes the wrapper process only. Missing exit evidence remains unknown. See the [recording plan](JUDGE-WALKTHROUGH.md) for the separate demo.

@@ -4,6 +4,14 @@ A worker records a shipping label, then dies before acknowledging the order. The
 
 **Status: crash recovery reproduced; the six-hour unattended test has not passed.** The public-source gate admitted revision [7dfa942a](https://github.com/wiz-abhi/NightShift/commit/7dfa942a424d2a481941bbf6defed0779ffd153d), but the [documented wall attempt](https://github.com/wiz-abhi/NightShift/blob/781965adf2851d7048d9945dc62fd93704c68753/runs/2e48c6fe-cd04-4df3-bbc7-caa3c255b5c5/INTERRUPTED.md) left its last heartbeat at **46m02s**, not six hours. It has no observed final drain or exit; the cause is unconfirmed. The separate short process-kill test passed. Neither elapsed time on a dead handle nor a fast rehearsal fills the gap. No successful automated private source repair, final submission video or organizer receipt is claimed here.
 
+## What a reviewer can verify
+
+| Question | Evidence | Limit |
+|---|---|---|
+| Did a failed check change the code? | [Initial red check](https://github.com/wiz-abhi/NightShift/runs/158413009301) → [Tirion correction](https://github.com/wiz-abhi/NightShift/commit/80da59f) → [passing PR check](https://github.com/wiz-abhi/NightShift/runs/158416429781) | The Omega review blocked its own approval. A human initiated the repair. |
+| Did the merged code pass? | [Main CI](https://github.com/wiz-abhi/NightShift/actions/runs/51283801713) and [SonarQube analysis](https://sonarcloud.io/api/qualitygates/project_status?analysisId=595a6369-7394-40b0-9dd8-eef174447420) for `be7b0a9` | Later edits require fresh checks. |
+| Did both model roles run? | [Recorded FAST results](https://github.com/wiz-abhi/NightShift/blob/e7dced9d9b27904ea45f888306a541e7770d3bfc/PLAN.md) for that merge include 10 inspector calls and 2 editor calls across 97 orders. | Accelerated rehearsal only. |
+
 ## Try the crash test first
 
 Linux, Git, npm and Node **22.18+**. Network is needed to clone and install the locked packages; the crash test needs no model, cloud account or API key. These commands use the current public main branch; the SHA printed is the version you are testing.
@@ -15,6 +23,10 @@ git rev-parse --verify HEAD
 npm ci
 npm run demo:crash
 ```
+
+For a live walkthrough, run `node demo.js --live > crash.json` in a disposable checkout with an unused output name. The terminal shows the killed worker, the durable label count **before** restart, the checkpoint and the replacement worker. The JSON retains the full receipt. Compare the first two attempt IDs with the third. A system that simply rejects every repeated order would lose the second legitimate label.
+
+No environment file is needed here. [.env.example](.env.example) documents the optional public revision setting for the local model quickstart.
 
 To reproduce **the historical interrupted attempt’s source** rather than work from current main, use a separate checkout of [its immutable commit](https://github.com/wiz-abhi/NightShift/tree/7dfa942a424d2a481941bbf6defed0779ffd153d). Historical results belong to that commit, never automatically to current main.
 

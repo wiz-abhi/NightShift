@@ -27,6 +27,23 @@ test('absolute monotonic deadlines recheck early wakeups and do not accumulate w
   assert.deepEqual(waits, [10, 1, 3]);
 });
 
+test('a UTC jump fails the long runner before the first batch releases', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'retryledger-clock-test-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const dir = join(root, 'run');
+  const format = Date.prototype.toISOString;
+  let offset = 0;
+  t.mock.method(Date.prototype, 'toISOString', function () {
+    offset += 10_000;
+    return format.call(new Date(this.getTime() + offset));
+  });
+  await assert.rejects(runLong(dir), /UTC drift at event 2 \(release\)/);
+  const log = await readFile(join(dir, 'events.jsonl'), 'utf8');
+  const events = log.trimEnd().split('\n').map(JSON.parse);
+  assert.deepEqual(events.map(({ seq, kind }) => [seq, kind]), [[1, 'run-start'], [2, 'run-stop']]);
+  assert.equal(events[1].status, 'failed');
+});
+
 test('FAST drains all real Omega batches with synthetic retries, never qualifying as LONG', { timeout: 120_000 }, async t => {
   const root = await mkdtemp(join(tmpdir(), 'retryledger-trace-test-'));
   t.after(() => rm(root, { recursive: true, force: true }));

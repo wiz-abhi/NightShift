@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# A single foreground session. Never resume or overwrite an interrupted watch.
+set -euo pipefail
+umask 077
+root=$(realpath -e -- "${1:?missing Linux workspace}")
+sha=${2:?missing expected public SHA}
+case ${3:-} in
+  fast) flags=(--fast-local @CONFIG@ --source-gate) ;;
+  wall) flags=(--wall-local @CONFIG@) ;;
+  *) echo 'Expected fast or wall' >&2; exit 64 ;;
+esac
+export PATH="$root/node-v22.22.2-linux-x64/bin:/usr/bin:/bin"
+cd "$root/public-main"
+[[ $sha =~ ^[a-f0-9]{40}$ && $(git rev-parse HEAD) == "$sha" ]] || exit 65
+status=$(git status --porcelain)
+[[ -z $status ]] || { echo 'Dirty checkout' >&2; exit 65; }
+session=$(mktemp -d "$root/$3-XXXXXXXX")
+echo "Evidence directory: $session"
+trap 'result=$?; printf "%s exit=%s\n" "$(date -u +%FT%TZ)" "$result" > "$session/exit.txt"' EXIT
+node tools/ops/wall-preflight.mjs "$root/assets" "$sha" "$session/startup" "$session/watch" | tee "$session/preflight.json"
+node gate/exact-sonar.mjs "$sha" | tee "$session/admission.json"
+bash tools/local/watch-local.sh "$root/assets" "$PWD" "$sha" "$session/startup" -- \
+  node triage-watch.mjs "$session/watch" "${flags[@]}" 2>&1 | tee "$session/watch.log"
+node triage-watch-check.mjs "$session/watch" --source-gate | tee "$session/verified.json"

@@ -41,7 +41,7 @@ function launch(dir, request) {
   });
 }
 
-export async function demonstrate(dir, mode = 'crash') {
+export async function demonstrate(dir, mode = 'crash', onCheckpoint = () => {}) {
   assert.ok(['crash', 'timeout'].includes(mode));
   const expected = Array.from({ length: 2 }, () => ({ source: 'offline', intentId: randomUUID(),
     orderId: randomUUID(), items: [{ sku: 'box', units: 1 }] }));
@@ -56,6 +56,8 @@ export async function demonstrate(dir, mode = 'crash') {
   const file = join(dir, 'business.db');
   const before = inspect(file).labels.length;
   if (mode === 'crash') verifyLabels(file, expected.slice(0, 1));
+  onCheckpoint({ pid: first.pid, signal: first.signal, stop: first.stopReason,
+    checkpoint: cp.id, next: cp.nextNodeIds[0], labels: before });
   const second = await launch(dir, { mode: 'resume', checkpointDigest: digest });
   assert.notEqual(second.pid, first.pid);
   assert.deepEqual(second.result.resumed, { digest, checkpointId: cp.id, runId: state.runId });
