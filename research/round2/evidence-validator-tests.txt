@@ -1,0 +1,40 @@
+✔ entry point documents scoped checks (73.800878ms)
+✔ positive structural fixture passes only local claims; never certifies eligibility or public accessibility (82.242484ms)
+✔ explicitly marked synthetic (71.15ms)
+✔ manifest missing schema (76.958597ms)
+✔ malformed JSON (69.453281ms)
+✔ different requested revision (68.313538ms)
+✔ abbreviated SHA (67.55456ms)
+✔ provisional run ID (69.069921ms)
+✔ accelerated run (78.110112ms)
+✔ truncated below 360 minutes (64.998648ms)
+✔ edited wall clock but not monotonic (75.236802ms)
+✔ intermediate clock divergence (57.668036ms)
+✔ operator input (74.927646ms)
+✔ sequence gap (72.352439ms)
+✔ receipt missing (70.519648ms)
+✔ receipt from another revision (83.981322ms)
+✔ work absent in middle (74.35718ms)
+✔ overwritten journal digest (87.433348ms)
+✔ journal is from different run (67.267486ms)
+✔ CRASH not LONG (81.951201ms)
+✔ metadata only, no work or gates observed (68.585894ms)
+✔ gate pointer absent (63.430502ms)
+✔ URL in manifest is not a gate observation (84.544441ms)
+✔ analysis not computed (68.972538ms)
+✔ red gate (75.664614ms)
+✔ ignored gate conditions (183.417389ms)
+✔ other project gate (87.013993ms)
+✔ other branch gate (86.123368ms)
+✔ stale gate SHA (73.888334ms)
+✔ mismatched analysis endpoint (84.900164ms)
+✔ untrusted gate host (89.04305ms)
+✔ unknown flags (67.480614ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2615.969223
