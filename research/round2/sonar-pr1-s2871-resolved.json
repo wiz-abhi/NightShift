@@ -1,0 +1,91 @@
+{
+  "observedAtUtc": "2026-12-23T04:56:47Z",
+  "scope": "public repository wiz-abhi/NightShift PR 1, not post-merge main; not an Omega-driven repair",
+  "before": {
+    "sha": "d58b3aff8394f2f9611bdcabf6a0e7b691121679",
+    "analysisDateUtc": "2026-12-23T04:49:07Z",
+    "gate": "ERROR",
+    "issueStatus": "OPEN",
+    "rule": "javascript:S2871",
+    "key": "AaKhO6VEeAohM_m4ihUd",
+    "originalLine": 63
+  },
+  "after": {
+    "sha": "bc95d1f4049f509d2e6c3795f58bdb06fcf9a357",
+    "analysisDate": "2026-12-23T04:55:17+0000",
+    "gateStatus": "OK",
+    "conditions": [
+      {
+        "status": "OK",
+        "metricKey": "new_reliability_rating",
+        "comparator": "GT",
+        "periodIndex": 1,
+        "errorThreshold": "1",
+        "actualValue": "1"
+      },
+      {
+        "status": "OK",
+        "metricKey": "new_security_rating",
+        "comparator": "GT",
+        "periodIndex": 1,
+        "errorThreshold": "1",
+        "actualValue": "1"
+      },
+      {
+        "status": "OK",
+        "metricKey": "new_maintainability_rating",
+        "comparator": "GT",
+        "periodIndex": 1,
+        "errorThreshold": "1",
+        "actualValue": "1"
+      },
+      {
+        "status": "OK",
+        "metricKey": "new_duplicated_lines_density",
+        "comparator": "GT",
+        "periodIndex": 1,
+        "errorThreshold": "3",
+        "actualValue": "0.0"
+      },
+      {
+        "status": "OK",
+        "metricKey": "new_security_hotspots_reviewed",
+        "comparator": "LT",
+        "periodIndex": 1,
+        "errorThreshold": "100",
+        "actualValue": "100.0"
+      }
+    ],
+    "ignoredConditions": false,
+    "unresolvedTotal": 0,
+    "resolvedTotal": 1,
+    "exactIssue": {
+      "key": "AaKhO6VEeAohM_m4ihUd",
+      "rule": "javascript:S2871",
+      "status": "CLOSED",
+      "resolution": "FIXED",
+      "closeDate": "2026-12-23T04:55:17+0000",
+      "component": "wiz-abhi_NightShift:tools/qa/independent-acceptance.mjs"
+    },
+    "githubCheck": {
+      "id": 158311234223,
+      "name": "SonarCloud Code Analysis",
+      "head_sha": "bc95d1f4049f509d2e6c3795f58bdb06fcf9a357",
+      "status": "completed",
+      "conclusion": "success",
+      "completed_at": "2026-12-23T04:55:33Z",
+      "html_url": "https://github.com/wiz-abhi/NightShift/runs/158311234223",
+      "details_url": "https://sonarcloud.io/dashboard?id=wiz-abhi_NightShift&pullRequest=1",
+      "url": "https://api.github.com/repos/wiz-abhi/NightShift/check-runs/158311234223"
+    },
+    "publisherApp": "sonarqubecloud",
+    "publisherId": 12526
+  },
+  "recheck": [
+    "https://sonarcloud.io/api/project_pull_requests/list?project=wiz-abhi_NightShift",
+    "https://sonarcloud.io/api/qualitygates/project_status?projectKey=wiz-abhi_NightShift&pullRequest=1",
+    "https://sonarcloud.io/api/issues/search?componentKeys=wiz-abhi_NightShift&pullRequest=1&resolved=true",
+    "https://sonarcloud.io/api/issues/search?componentKeys=wiz-abhi_NightShift&pullRequest=1&resolved=false",
+    "https://api.github.com/repos/wiz-abhi/NightShift/check-runs/158311234223"
+  ]
+}

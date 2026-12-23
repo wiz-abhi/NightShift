@@ -44,3 +44,16 @@ Source built with authentic Tirion. Operator pilot workflow_run_67f8d8f4-51ff-45
 **Response:** Core, Gate and Repair are parallel, isolated, official Tirion lanes on Sol medium (new work) with a single integration owner. Their operators must recuse from independent scoring on their own components; use unaffected reviewers and Lina. Next R2 compares those P0/P1 outcomes against this frozen baseline. R1 is never retroactively rescored.
 
 **Evidence added after scoring (R1 unchanged):** [independently rerun pilot with new IDs](../research/round1/r1-independent-review.md), [unaltered observed stdout](../research/round1/r1-demo-stdout.json), [0-test discovery output](../research/round1/r1-node-test.txt), [immutable Sonar result for pilot SHA](../research/evidence/sonar-0ad22e4.json). The later green code gate and interim 6/8 tests do not alter this snapshot's pre-verification scores.
+
+## R2 — independently frozen 948eb72e, reviewed 10:19–10:22 IST
+All three reviewers used a clean Git archive of the same prior local source. Original trial counts varied between a maintained checkout and an archive; **the archive wins**: node --test found 27 tests, 25 passed, 2 failed. Missing pre-commit child fixture and failure to hold missing/ambiguous identity were material defects. No merge. Internal score vectors below are evaluations, not organizer results.
+
+| Independent reviewer | Tirion/Sonar /25 | Omega /25 | Joint /20 | Trust /20 | Demo /10 | Total |
+|---|---:|---:|---:|---:|---:|---:|
+| Rules |16|18|5|11|0|50|
+| Product |14|16|4|12|0|46|
+| Demo |12|16|4|10|3|45|
+
+Mean 47 vs R1 mean 31. Demo credited actual short crash footage; other reviewers scored no publicly completed video. Cohort agreed credible functional progress is not eligibility: tests distinguish duplicate vs legitimate second effects, native graph has real role operations and cold recovery, a reusable exact-branch gate safely holds unknown, but live repair→actual verified candidate, uninterrupted 375 minutes, released video and feedback were missing. Previous green Sonar on pilot is not current certification.
+
+**Fix and retest, R2b (not retroactive):** Genuine Tirion fixed missing/ambiguous identity handling and committed the previously missing pre-COMMIT child fixture. Four lanes each ran 31/31 with 0 skipped against a clean archive of 9a6ee607. [Candidate #2](https://github.com/wiz-abhi/NightShift/pull/2) carries those corrected sources and real independent evidence; [FAST result for this source](https://github.com/wiz-abhi/NightShift/blob/003800be8409801f1fa75d3384ee64d92d176ac4/research/round2/cadence-check-9a6ee607.json) verified 97 effects/109 attempts/12 retries; 0.77 seconds, **not six hours**. Public Sonar PR listing then reported #2 ERROR, so no merge despite tests. This new outcome does not alter R2's recorded scores. R3 compares repair+new gate and run proof; no speculative score until evidence.
