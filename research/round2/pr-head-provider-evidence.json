@@ -1,0 +1,84 @@
+{
+  "schema": "manual-public-pr-evidence-v1",
+  "observedUTC": "2026-12-23T04:58:31.529Z",
+  "authority": "Anonymous GitHub public checks and GitHub App registry; PR heads independently read with the GitHub connector. Partial observations are not semantic tests, gate module live results, or approval to merge.",
+  "provider": {
+    "id": 12526,
+    "slug": "sonarqubecloud",
+    "owner": "SonarSource",
+    "ownerId": 545988,
+    "external_url": "https://sonarcloud.io"
+  },
+  "provider_url": "https://api.github.com/apps/sonarqubecloud",
+  "pr1": {
+    "url": "https://github.com/wiz-abhi/NightShift/pull/1",
+    "observed_current_head": "bc95d1f4049f509d2e6c3795f58bdb06fcf9a357",
+    "checks_url": "https://api.github.com/repos/wiz-abhi/NightShift/commits/bc95d1f4049f509d2e6c3795f58bdb06fcf9a357/check-runs",
+    "sonar": [
+      {
+        "id": 158311234223,
+        "name": "SonarCloud Code Analysis",
+        "head_sha": "bc95d1f4049f509d2e6c3795f58bdb06fcf9a357",
+        "details_url": "https://sonarcloud.io/dashboard?id=wiz-abhi_NightShift&pullRequest=1",
+        "provider_id": 12526,
+        "provider_slug": "sonarqubecloud",
+        "owner": "SonarSource",
+        "status": "completed",
+        "conclusion": "success",
+        "completed_at": "2026-12-23T04:55:33Z",
+        "check_url": "https://github.com/wiz-abhi/NightShift/runs/158311234223"
+      }
+    ],
+    "historical_original_sha_result": [
+      {
+        "id": 158308217531,
+        "head_sha": "d58b3aff8394f2f9611bdcabf6a0e7b691121679",
+        "status": "completed",
+        "conclusion": "failure",
+        "details_url": "https://sonarcloud.io/dashboard?id=wiz-abhi_NightShift&pullRequest=1",
+        "url": "https://github.com/wiz-abhi/NightShift/runs/158308217531",
+        "completed_at": "2026-12-23T04:49:30Z"
+      }
+    ]
+  },
+  "pr2": {
+    "url": "https://github.com/wiz-abhi/NightShift/pull/2",
+    "observed_current_head": "003800be8409801f1fa75d3384ee64d92d176ac4",
+    "checks_url": "https://api.github.com/repos/wiz-abhi/NightShift/commits/003800be8409801f1fa75d3384ee64d92d176ac4/check-runs",
+    "sonar": [
+      {
+        "id": 158309498181,
+        "name": "SonarCloud Code Analysis",
+        "head_sha": "003800be8409801f1fa75d3384ee64d92d176ac4",
+        "details_url": "https://sonarcloud.io/dashboard?id=wiz-abhi_NightShift&pullRequest=2",
+        "provider_id": 12526,
+        "provider_slug": "sonarqubecloud",
+        "owner": "SonarSource",
+        "status": "completed",
+        "conclusion": "failure",
+        "completed_at": "2026-12-23T04:52:04Z",
+        "check_url": "https://github.com/wiz-abhi/NightShift/runs/158309498181"
+      }
+    ],
+    "unrelated_check_excluded": [
+      {
+        "app": "cubic-dev-ai",
+        "conclusion": "success"
+      }
+    ],
+    "gate_module_issues": [
+      {
+        "key": "AaKhPfwZGl5p6JeAlmqn",
+        "line": 21,
+        "message": "Prefer `Number.NaN` over `NaN`.",
+        "rule": "javascript:S7773"
+      },
+      {
+        "key": "AaKhPfwZGl5p6JeAlmqo",
+        "line": 24,
+        "message": "Prefer `Number.NaN` over `NaN`.",
+        "rule": "javascript:S7773"
+      }
+    ]
+  }
+}

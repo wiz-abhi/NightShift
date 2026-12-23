@@ -12,3 +12,5 @@ This log distinguishes implementation from testing. RetryLedger is a new, local-
 The independent programs do not generate the sponsor runtime, draft its repairs or override its quality gate. Evidence about a specific revision, feature or test must not be generalized to the whole product. Public evidence links will be added as the corresponding work actually completes.
 
 The independent QA harness was initially direct Astra, then a real Sonar ordering warning on PR 1 was corrected through official Tirion Sol medium. The optional offline morning report renderer is a separate direct Astra contribution; its 22 synthetic CLI tests are not six-hour evidence.
+
+The first two reviewed PRs passed exact revision Sonar checks only after genuine issues were fixed through Tirion. [PR2 fixed seven initial issues](../research/round2/pr2-81726d6-reanalysis.json). This supports the source-quality claim; it does not establish an autonomous runtime repair approval.
