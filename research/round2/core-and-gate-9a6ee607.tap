@@ -1,0 +1,39 @@
+✔ binds a nonfirst full-SHA match to its analysis gate on the requested branch (9.224072ms)
+✔ does not query a stale green gate or page beyond the scanned records (1.274498ms)
+✔ holds for exact analysis with status ERROR (1.255199ms)
+✔ holds for exact analysis with status WARN (0.979001ms)
+✔ holds for exact analysis with status NONE (0.828684ms)
+✔ holds for exact analysis with status undefined (0.763094ms)
+✔ holds for exact analysis with status ok (0.399004ms)
+✔ rejects invalid inputs before any request (0.432905ms)
+✔ times out and aborts a fetch that ignores cancellation (11.037795ms)
+✔ holds on HTTP failures, thrown fetch errors and redirected responses (1.706582ms)
+✔ selects the newest matching timestamp regardless of row order or timezone offset (0.937167ms)
+✔ holds on tied or invalid timestamps and on conflicting use of one id (0.655892ms)
+✔ holds on malformed JSON, invalid analysis records, bad paging and oversized bodies (4.22396ms)
+✔ holds if an OK response explicitly names a different analysis (0.467267ms)
+✔ absolute monotonic deadlines recheck early wakeups and do not accumulate work delay (1.965511ms)
+✔ FAST drains all real Omega batches with synthetic retries, never qualifying as LONG (994.524309ms)
+✔ duplicate delivery, including changed attempt metadata, has one effect (13.954819ms)
+✔ distinct intents on the same order each create a label (3.947651ms)
+✔ alternate envelope and reordered items replay the same intent (3.126428ms)
+✔ a consistently renamed envelope replays the same intent without replacing its sink row (4.00026ms)
+✔ absent or ambiguous identity enters HOLD without creating or binding an effect (3.963255ms)
+✔ same event id with conflicting material enters HOLD without altering the label (3.34482ms)
+✔ changed units under the same intent enter HOLD even with a fresh envelope (2.806065ms)
+✔ both event and intent ids are scoped by source (2.341562ms)
+✔ label oracle accepts a replay plus a distinct same-order intent in the real sink (3.156254ms)
+✔ label oracle rejects the accept-all mutant (7.641989ms)
+✔ label oracle rejects the drop-all mutant (4.490402ms)
+✔ label oracle rejects the suppress-by-order mutant (4.602281ms)
+✔ SIGKILL before COMMIT rolls back pending effect and envelope; retry creates the effect (61.489566ms)
+✔ crash: SIGKILL, Omega checkpoint resume, three attempts and two effects (4856.481091ms)
+✔ timeout: SIGKILL, Omega checkpoint resume, three attempts and two effects (5127.160731ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10277.708002
