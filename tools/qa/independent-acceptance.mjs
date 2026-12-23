@@ -60,7 +60,13 @@ function observe(file) {
 class EffectMismatch extends Error {}
 function checkEffects(want,got) {
   // Compare a multiset, not just its size. Preserve multiplicity and inspect exact business fields.
-  if (JSON.stringify([...want].sort()) !== JSON.stringify(got.map(r=>r.value).sort()))
+  const compareOrdinal = (a, b) => {
+    if (a < b) return -1;
+    return a > b ? 1 : 0;
+  };
+  const expected = [...want].sort(compareOrdinal);
+  const observed = got.map(r => r.value).sort(compareOrdinal);
+  if (JSON.stringify(expected) !== JSON.stringify(observed))
     throw new EffectMismatch('Expected '+JSON.stringify(want)+'; observed '+JSON.stringify(got));
 }
 async function runCase(name,open) {
