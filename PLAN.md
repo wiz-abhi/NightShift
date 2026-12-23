@@ -1,7 +1,13 @@
 # NightShift: RetryLedger
 **Living plan • December 23, 2026 • India Standard Time (UTC+05:30)**
 
-## Current decision: audited improvements merged; qualifying launch remains on HOLD
+## Current decision: PR7 tests pass; Sonar blocks release; no new WALL
+
+**Source under review: [PR7 @ 870da72d](https://github.com/wiz-abhi/NightShift/pull/7).** The combined 204-test suite passed, zero skips, including an actual [free hosted CI run](https://github.com/wiz-abhi/NightShift/actions/runs/51282332711). Separate genuine native FAST: 7.010s, run `7790774b-7791-4621-a96a-62a7f76fd3f4`, 97 effects/109 attempts, 10 material-verified investigator calls and two linked editor calls. All 15 closed files were byte-identical before/after relocation; the full checker accepted the unchanged copy and rejected five invalid controls. An independent crash test observed one pre-restart effect, three attempts, two labels. These are separate, not qualifying hours.
+
+On this exact public revision [Sonar's own check](https://github.com/wiz-abhi/NightShift/runs/158413009301) reported three findings for CLI-directory input in a new offline status utility. The QA suite passing did not release this veto. A scoped ordinary defensive repair and an independent fresh exact scan are required. No scanner exclusions, private automatic repair, or future green status are inferred. User launch threshold remains strictly above 9.5/10.
+
+## Prior decision: audited improvements merged; qualifying launch remains on HOLD
 
 [PR 6](https://github.com/wiz-abhi/NightShift/pull/6) merged as `6dcf5115ab40342c5199677a184467dbf4b17c3d`. A clean **134/134** suite passed with zero skips; [exact merged main Sonar](https://sonarcloud.io/api/qualitygates/project_status?analysisId=7e79131f-4e64-489f-8030-65aefba0543b) passed all five listed conditions. Actual compressed public PR6 run: 97 finalized, 109 attempts, 10+2 model calls in 6.434s; separate real process-kill rehearsal passed. Neither is time qualification. The second round of six independent engineering scores averaged **7.60/10**, up from 6.76, below the owner's **strictly greater than 9.5/10** requirement. Do not launch a qualifying WALL from this release absent revised instruction or sufficient verified later improvement.
 
