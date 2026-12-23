@@ -16,7 +16,10 @@ This is a draft for the participant to review before submitting. Record form sub
 
 **What would help.** A runnable reference showing an external idempotent effect committed, an OS kill before acknowledgement, durable resumption, and a report that separates logical-run ID, execution ID, counted attempts, completed steps and externally observed effect IDs. Provider capability discovery should explicitly identify output-budget support and relay a typed reason when a bound cannot be satisfied.
 
-## Still to append before submission
-- Final verified 6h+ run directory/ID, start/end UTC, observed effects, cloud second-opinion counts, and limitations.
-- Final demo video link (YouTube or Loom, ≤3 min) and confirmation that both sponsor tools, recovery, and true timing are clearly identified.
-- Do not erase earlier failures (such as the 46m02s interrupted pilot or blocked autonomous Tirion dispatch) or generalize an environmental restriction as a defect in the sponsor product.
+## Final verified 6h+ run appended
+- **Run ID:** `dac85a18-0021-470a-8a94-4e61b8451920` (commit `9cf8b2c7051294d544b0a831ee2fe4a7a4962ed4`, `analysisId: 781dd408-2fd0-4645-a14a-3caa3303c4ea`, admission `workflow_run_1646c2c5-b8af-4459-a956-d783207841ad`).
+- **Start / End UTC:** `2026-12-23T10:39:23Z` → `2026-12-23T16:54:29Z` (`exit=0`, `6h 15m 00s` elapsed: `9.95s` active, `6h 14m 50s` idle).
+- **Outcomes:** `97` finalized, `0` held, `0` pending, `109` attempts, `12` retries, `9` ackLosses, `100` acks, `lastMinute: 375`, `6/6` hourly heartbeats verified, `wallLocalQualified: true`, `sourceSonarRecheck: PASS` (`SAME_ANALYSIS_AND_STATUS`).
+- **Hybrid AI advisory second opinions:** Groq (`openai/gpt-oss-20b`) `10/10` agreed; Gemini (`gemini-2.5-flash-lite`) `2/2` agreed; local Omega two-role evidence `2/2` valid (`1` `CROSSCHECK`, `1` `ABSTAIN`).
+- **Still to append before clicking submit:** Final demo video link (YouTube or Loom, ≤3 min).
+- Earlier failures (the `46m02s` interrupted pilot on `7dfa942a`, the `wall-SOSfo5mJ` minute-2 WSL clock-drift abort before stopping competing `systemd-timesyncd`, and blocked autonomous Tirion dispatch) remain preserved honestly and un-erased.

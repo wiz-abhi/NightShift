@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "runId": "dac85a18-0021-470a-8a94-4e61b8451920",
+  "mode": "LONG",
+  "minuteMs": 60000,
+  "sources": {
+    "data/trace.csv": "6d480e9ae6886cac8351a0fc29fb97ef1e6de25a74039edd8083d8d90c67327d",
+    "data/ATTRIBUTION.md": "f8690b6ee852f4feae8ae2dd7ba4027702de08bfe917adc2aee63b8b3aaf7b68",
+    "long.js": "305f0cda1bcd395922e67998d0351779c84158c71a195923958e6ab9912339b6",
+    "long-contract.js": "b04bcb2050c24f8a1304bdff84b006b7f980ed52cd4847809017ae23bd84e35d",
+    "long-check.js": "b85d50bd5cabc2391117d9a90467807e6668fab6f759b8e13bde98dd0d3dd401",
+    "sink.js": "c10b7053a182cb47f2257c8a9aae8f820456d7def48403dba25333121dd74c2e",
+    "verify.js": "b5b1e9ad3792450a3c96837a4d2b3ac4731400503b8e0fe073e6a5acbde29dab",
+    "journal.js": "99ae989b7323c33be81700379576681a00ecb3ac91764753f1a3cebdf81b6991",
+    "package.json": "636fdb340604228e8d9e59e8a6167a79f470f8fd742fdd037eaa3bdc4f543e43",
+    "package-lock.json": "0ea38eea9950e6fa4694adaaaadffaf171db203161d1e37271765cfd9b92c6bd"
+  },
+  "policy": {
+    "ackLossEvery": 10,
+    "duplicateEvery": 15,
+    "maxAttempts": 2
+  },
+  "node": "v22.22.2"
+}

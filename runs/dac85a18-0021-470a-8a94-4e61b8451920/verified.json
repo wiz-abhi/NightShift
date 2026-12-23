@@ -1,0 +1,434 @@
+{
+  "mode": "WALL_LOCAL",
+  "sha": "9cf8b2c7051294d544b0a831ee2fe4a7a4962ed4",
+  "trace": {
+    "runId": "dac85a18-0021-470a-8a94-4e61b8451920",
+    "mode": "LONG",
+    "qualifying": true,
+    "elapsedMs": 22500894.953702997,
+    "activeMs": 9948.255814006248,
+    "idleMs": 22490946.697888993,
+    "finalized": 97,
+    "held": 0,
+    "pending": 0,
+    "attempts": 109,
+    "retries": 12,
+    "ackLosses": 9,
+    "acks": 100,
+    "lastMinute": 375
+  },
+  "traceClockComplete": true,
+  "entranceHolds": [],
+  "wallLocalQualified": true,
+  "heartbeat": {
+    "noGap": true,
+    "clockStable": true,
+    "hours": [
+      {
+        "hour": 1,
+        "observed": true,
+        "wall": 1798025966461,
+        "sidecar": "verified"
+      },
+      {
+        "hour": 2,
+        "observed": true,
+        "wall": 1798029569731,
+        "sidecar": "verified"
+      },
+      {
+        "hour": 3,
+        "observed": true,
+        "wall": 1798033173150,
+        "sidecar": "verified"
+      },
+      {
+        "hour": 4,
+        "observed": true,
+        "wall": 1798036776469,
+        "sidecar": "verified"
+      },
+      {
+        "hour": 5,
+        "observed": true,
+        "wall": 1798040379796,
+        "sidecar": "verified"
+      },
+      {
+        "hour": 6,
+        "observed": true,
+        "wall": 1798043983151,
+        "sidecar": "verified"
+      }
+    ],
+    "providerStable": true
+  },
+  "sampledModelWorkEvidenced": true,
+  "handoverModule": "ready",
+  "cooperativeTwoRoleEvidence": {
+    "advisoryOnly": true,
+    "expected": 2,
+    "attempted": 2,
+    "valid": 2,
+    "actual": 2,
+    "abstained": 1,
+    "evidenced": true,
+    "advisories": [
+      {
+        "ordinal": 10,
+        "observationId": "dac85a18-0021-470a-8a94-4e61b8451920:10",
+        "status": "valid",
+        "attempted": true,
+        "actual": true,
+        "result": {
+          "schema": 1,
+          "observationId": "dac85a18-0021-470a-8a94-4e61b8451920:10",
+          "upstreamWorkflowRunId": "workflow_run_3138430e-0148-48eb-8790-16ff165b7a42",
+          "workflowRunId": "workflow_run_570a51bb-be6f-4e40-b1f8-2192424ad353",
+          "role": "handover-editor",
+          "candidate": "CROSSCHECK",
+          "decision": "CROSSCHECK",
+          "guardStatus": "ACCEPTED",
+          "modelCalls": 1,
+          "latencyMs": 1807,
+          "source": "omega-local-model"
+        }
+      },
+      {
+        "ordinal": 97,
+        "observationId": "dac85a18-0021-470a-8a94-4e61b8451920:97",
+        "status": "valid",
+        "attempted": true,
+        "actual": true,
+        "result": {
+          "schema": 1,
+          "observationId": "dac85a18-0021-470a-8a94-4e61b8451920:97",
+          "upstreamWorkflowRunId": "workflow_run_03b10b42-4584-4474-bd67-b1a42f87b8ff",
+          "workflowRunId": "workflow_run_7e4a3f6f-b714-4585-bc68-48c14fb69cdd",
+          "role": "handover-editor",
+          "candidate": "ABSTAIN",
+          "decision": "ABSTAIN",
+          "guardStatus": "WITHHELD",
+          "modelCalls": 1,
+          "latencyMs": 523,
+          "source": "omega-local-model"
+        }
+      }
+    ]
+  },
+  "samples": [
+    {
+      "ordinal": 1,
+      "minute": 0,
+      "observationId": "dac85a18-0021-470a-8a94-4e61b8451920:1",
+      "drainElapsedMs": 83.19757599999957,
+      "startedAt": "2026-12-23T10:39:23.194Z",
+      "workflowRunId": "workflow_run_37838de1-17e3-47f3-9b04-1d7d59c525c3",
+      "modelCalls": 1,
+      "rawModelLabel": "CLEAN",
+      "action": "PASS_OBSERVE",
+      "reasonCode": "INDEPENDENT_EVIDENCE_MATCH",
+      "diagnostic": {
+        "check": "one-clean-effect",
+        "effectRows": 1,
+        "holdRows": 0,
+        "ok": true,
+        "materialVerified": true
+      },
+      "durationMs": 1008.972538,
+      "state": "MODEL_AGREED",
+      "sampled": true,
+      "guard": "PASS_OBSERVE",
+      "proposal": "PASS_OBSERVE"
+    },
+    {
+      "ordinal": 10,
+      "minute": 43,
+      "observationId": "dac85a18-0021-470a-8a94-4e61b8451920:10",
+      "drainElapsedMs": 2580147.491181,
+      "startedAt": "2026-12-23T11:22:23.275Z",
+      "workflowRunId": "workflow_run_3138430e-0148-48eb-8790-16ff165b7a42",
+      "modelCalls": 1,
+      "rawModelLabel": "REPLAY",
+      "action": "REPLAY_WITNESS",
+      "reasonCode": "INDEPENDENT_EVIDENCE_MATCH",
+      "diagnostic": {
+        "check": "one-effect-replay",
+        "effectRows": 1,
+        "holdRows": 0,
+        "ok": true,
+        "materialVerified": true
+      },
+      "durationMs": 1279.4538110001013,
+      "state": "MODEL_AGREED",
+      "sampled": true,
+      "guard": "REPLAY_WITNESS",
+      "proposal": "REPLAY_WITNESS"
+    },
+    {
+      "ordinal": 11,
+      "minute": 66,
+      "observationId": "dac85a18-0021-470a-8a94-4e61b8451920:11",
+      "drainElapsedMs": 3960237.084398,
+      "startedAt": "2026-12-23T11:45:23.371Z",
+      "workflowRunId": "workflow_run_96826a98-e03e-49e8-b3ac-1b99b6384f13",
+      "modelCalls": 1,
+      "rawModelLabel": "CLEAN",
+      "action": "PASS_OBSERVE",
+      "reasonCode": "INDEPENDENT_EVIDENCE_MATCH",
+      "diagnostic": {
+        "check": "one-clean-effect",
+        "effectRows": 1,
+        "holdRows": 0,
+        "ok": true,
+        "materialVerified": true
+      },
+      "durationMs": 1132.5807369998656,
+      "state": "MODEL_AGREED",
+      "sampled": true,
+      "guard": "PASS_OBSERVE",
+      "proposal": "PASS_OBSERVE"
+    },
+    {
+      "ordinal": 15,
+      "minute": 75,
+      "observationId": "dac85a18-0021-470a-8a94-4e61b8451920:15",
+      "drainElapsedMs": 4500162.393526,
+      "startedAt": "2026-12-23T11:54:23.285Z",
+      "workflowRunId": "workflow_run_a867ac12-e39a-46a1-a4eb-128d50e603f6",
+      "modelCalls": 1,
+      "rawModelLabel": "REPLAY",
+      "action": "REPLAY_WITNESS",
+      "reasonCode": "INDEPENDENT_EVIDENCE_MATCH",
+      "diagnostic": {
+        "check": "one-effect-replay",
+        "effectRows": 1,
+        "holdRows": 0,
+        "ok": true,
+        "materialVerified": true
+      },
+      "durationMs": 602.1453400002792,
+      "state": "MODEL_AGREED",
+      "sampled": true,
+      "guard": "REPLAY_WITNESS",
+      "proposal": "REPLAY_WITNESS"
+    },
+    {
+      "ordinal": 25,
+      "minute": 123,
+      "observationId": "dac85a18-0021-470a-8a94-4e61b8451920:25",
+      "drainElapsedMs": 7380121.396139,
+      "startedAt": "2026-12-23T12:42:23.340Z",
+      "workflowRunId": "workflow_run_e9aaeb2b-7643-4183-bd7c-7abbe0d7ce95",
+      "modelCalls": 1,
+      "rawModelLabel": "CLEAN",
+      "action": "PASS_OBSERVE",
+      "reasonCode": "INDEPENDENT_EVIDENCE_MATCH",
+      "diagnostic": {
+        "check": "one-clean-effect",
+        "effectRows": 1,
+        "holdRows": 0,
+        "ok": true,
+        "materialVerified": true
+      },
+      "durationMs": 997.3240029998124,
+      "state": "MODEL_AGREED",
+      "sampled": true,
+      "guard": "PASS_OBSERVE",
+      "proposal": "PASS_OBSERVE"
+    },
+    {
+      "ordinal": 36,
+      "minute": 181,
+      "observationId": "dac85a18-0021-470a-8a94-4e61b8451920:36",
+      "drainElapsedMs": 10860120.932958,
+      "startedAt": "2026-12-23T13:40:23.270Z",
+      "workflowRunId": "workflow_run_b420dcad-e892-46d3-a9f4-d329c56c03a3",
+      "modelCalls": 1,
+      "rawModelLabel": "CLEAN",
+      "action": "PASS_OBSERVE",
+      "reasonCode": "INDEPENDENT_EVIDENCE_MATCH",
+      "diagnostic": {
+        "check": "one-clean-effect",
+        "effectRows": 1,
+        "holdRows": 0,
+        "ok": true,
+        "materialVerified": true
+      },
+      "durationMs": 978.944953000173,
+      "state": "MODEL_AGREED",
+      "sampled": true,
+      "guard": "PASS_OBSERVE",
+      "proposal": "PASS_OBSERVE"
+    },
+    {
+      "ordinal": 56,
+      "minute": 241,
+      "observationId": "dac85a18-0021-470a-8a94-4e61b8451920:56",
+      "drainElapsedMs": 14460115.146904,
+      "startedAt": "2026-12-23T14:40:23.260Z",
+      "workflowRunId": "workflow_run_44c6ad85-600b-4744-b5bd-7ec1ec547f08",
+      "modelCalls": 1,
+      "rawModelLabel": "CLEAN",
+      "action": "PASS_OBSERVE",
+      "reasonCode": "INDEPENDENT_EVIDENCE_MATCH",
+      "diagnostic": {
+        "check": "one-clean-effect",
+        "effectRows": 1,
+        "holdRows": 0,
+        "ok": true,
+        "materialVerified": true
+      },
+      "durationMs": 226.5190030001104,
+      "state": "MODEL_AGREED",
+      "sampled": true,
+      "guard": "PASS_OBSERVE",
+      "proposal": "PASS_OBSERVE"
+    },
+    {
+      "ordinal": 75,
+      "minute": 305,
+      "observationId": "dac85a18-0021-470a-8a94-4e61b8451920:75",
+      "drainElapsedMs": 18300127.18322,
+      "startedAt": "2026-12-23T15:44:23.313Z",
+      "workflowRunId": "workflow_run_a623cf47-f625-4c87-aff8-3309cb01e1ac",
+      "modelCalls": 1,
+      "rawModelLabel": "REPLAY",
+      "action": "REPLAY_WITNESS",
+      "reasonCode": "INDEPENDENT_EVIDENCE_MATCH",
+      "diagnostic": {
+        "check": "one-effect-replay",
+        "effectRows": 1,
+        "holdRows": 0,
+        "ok": true,
+        "materialVerified": true
+      },
+      "durationMs": 1005.4121700003743,
+      "state": "MODEL_AGREED",
+      "sampled": true,
+      "guard": "REPLAY_WITNESS",
+      "proposal": "REPLAY_WITNESS"
+    },
+    {
+      "ordinal": 85,
+      "minute": 366,
+      "observationId": "dac85a18-0021-470a-8a94-4e61b8451920:85",
+      "drainElapsedMs": 21960140.375203,
+      "startedAt": "2026-12-23T16:45:23.310Z",
+      "workflowRunId": "workflow_run_2e96119a-c9cc-44b0-92ea-323533b4e0e1",
+      "modelCalls": 1,
+      "rawModelLabel": "CLEAN",
+      "action": "PASS_OBSERVE",
+      "reasonCode": "INDEPENDENT_EVIDENCE_MATCH",
+      "diagnostic": {
+        "check": "one-clean-effect",
+        "effectRows": 1,
+        "holdRows": 0,
+        "ok": true,
+        "materialVerified": true
+      },
+      "durationMs": 234.6950020007789,
+      "state": "MODEL_AGREED",
+      "sampled": true,
+      "guard": "PASS_OBSERVE",
+      "proposal": "PASS_OBSERVE"
+    },
+    {
+      "ordinal": 97,
+      "minute": 375,
+      "observationId": "dac85a18-0021-470a-8a94-4e61b8451920:97",
+      "drainElapsedMs": 22500105.604791,
+      "startedAt": "2026-12-23T16:54:23.261Z",
+      "workflowRunId": "workflow_run_03b10b42-4584-4474-bd67-b1a42f87b8ff",
+      "modelCalls": 1,
+      "rawModelLabel": "CLEAN",
+      "action": "PASS_OBSERVE",
+      "reasonCode": "INDEPENDENT_EVIDENCE_MATCH",
+      "diagnostic": {
+        "check": "one-clean-effect",
+        "effectRows": 1,
+        "holdRows": 0,
+        "ok": true,
+        "materialVerified": true
+      },
+      "durationMs": 185.9557450003922,
+      "state": "MODEL_AGREED",
+      "sampled": true,
+      "guard": "PASS_OBSERVE",
+      "proposal": "PASS_OBSERVE"
+    }
+  ],
+  "model": {
+    "id": "Qwen2.5-0.5B-Instruct-Q4_K_M@74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "endpoint": "http://127.0.0.1:18092/v1",
+    "provider": "local:receipt-triage",
+    "pid": 933,
+    "sidecarBuild": "CPU_ONLY",
+    "binarySha256": "cb7033cf8c2a236a31f333666e0d86d31f4abea8df2c74c1792152c455eb56a5",
+    "configSha256": "79dc9425114c61612a186b556fc3c4a8a9cea5fb87da408289267c4dc5c936b8",
+    "modelSha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "corpusSha256": "6d480e9ae6886cac8351a0fc29fb97ef1e6de25a74039edd8083d8d90c67327d",
+    "startCpuTicks": 97,
+    "endCpuTicks": 2763
+  },
+  "parentPid": 961,
+  "parentCpuMicros": {
+    "user": 12617443,
+    "system": 4504722
+  },
+  "finalObservedWork": {
+    "ordinal": 97,
+    "minute": 375,
+    "observationId": "dac85a18-0021-470a-8a94-4e61b8451920:97",
+    "drainElapsedMs": 22500105.604791,
+    "startedAt": "2026-12-23T16:54:23.261Z",
+    "workflowRunId": "workflow_run_03b10b42-4584-4474-bd67-b1a42f87b8ff",
+    "modelCalls": 1,
+    "rawModelLabel": "CLEAN",
+    "action": "PASS_OBSERVE",
+    "reasonCode": "INDEPENDENT_EVIDENCE_MATCH",
+    "diagnostic": {
+      "check": "one-clean-effect",
+      "effectRows": 1,
+      "holdRows": 0,
+      "ok": true,
+      "materialVerified": true
+    },
+    "durationMs": 185.9557450003922,
+    "state": "MODEL_AGREED",
+    "sampled": true,
+    "guard": "PASS_OBSERVE",
+    "proposal": "PASS_OBSERVE"
+  },
+  "privateRepairStatus": "NOT_ATTEMPTED",
+  "privatePatch": "NOT_ATTEMPTED",
+  "sourceSonarGate": {
+    "decision": "PASS",
+    "sha": "9cf8b2c7051294d544b0a831ee2fe4a7a4962ed4",
+    "projectKey": "wiz-abhi_NightShift",
+    "branch": "main",
+    "analysisId": "781dd408-2fd0-4645-a14a-3caa3303c4ea",
+    "gateStatus": "OK",
+    "reason": "EXACT_GREEN",
+    "subject": "public-source",
+    "privatePatch": "NOT_ATTEMPTED",
+    "workflowRunId": "workflow_run_1646c2c5-b8af-4459-a956-d783207841ad",
+    "workflowStatus": "SUCCEEDED",
+    "toolCalls": 1,
+    "checkedAt": "2026-12-23T10:39:22.992Z"
+  },
+  "sourceSonarRecheck": {
+    "decision": "PASS",
+    "sha": "9cf8b2c7051294d544b0a831ee2fe4a7a4962ed4",
+    "projectKey": "wiz-abhi_NightShift",
+    "branch": "main",
+    "analysisId": "781dd408-2fd0-4645-a14a-3caa3303c4ea",
+    "gateStatus": "OK",
+    "reason": "EXACT_GREEN",
+    "checkedAt": "2026-12-23T16:54:29.220Z",
+    "subject": "public-source",
+    "comparison": "SAME_ANALYSIS_AND_STATUS"
+  },
+  "candidateApproval": "NOT_APPROVED",
+  "published": false
+}
