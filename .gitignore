@@ -1,0 +1,11 @@
+node_modules/
+.env*
+.auth/
+auth/
+private-traces/
+*.db*
+*.sqlite*
+*.log
+checkpoint*.json*
+journal*.json*
+.retryledger-*/

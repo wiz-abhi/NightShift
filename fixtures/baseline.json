@@ -1,0 +1,7 @@
+{
+  "description": "Fixed illustrative baseline fixture only. Two stub-label rows for one intent; not live observations.",
+  "labels": [
+    { "source": "sample", "intentId": "pack-a", "eventId": "delivery-a", "stub": 1 },
+    { "source": "sample", "intentId": "pack-a", "eventId": "delivery-a", "stub": 2 }
+  ]
+}
