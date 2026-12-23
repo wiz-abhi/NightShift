@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { verifySonarGate } from './exact-sonar.mjs';
+import { SONAR_FETCH_TIMEOUT_MS, SONAR_WORKFLOW_TIMEOUT_MS, verifySonarGate } from './exact-sonar.mjs';
 
 const sha = '0123456789abcdef0123456789abcdef01234567';
 const stale = '0123456789abcdef0123456789abcdef01234568';
@@ -125,6 +126,17 @@ test('times out and aborts a fetch that ignores cancellation', async () => {
   assertHold(await verify({ timeoutMs: 10 }), /analysis search timeout/);
   assert.equal(calls.length, 1);
   assert.equal(calls[0].options.signal.aborted, true);
+});
+
+test('native source-gate runner uses a bounded deadline longer than the Sonar fetch budget', async () => {
+  assert.ok(Number.isInteger(SONAR_WORKFLOW_TIMEOUT_MS));
+  assert.ok(SONAR_WORKFLOW_TIMEOUT_MS >= 45_000 && SONAR_WORKFLOW_TIMEOUT_MS <= 50_000);
+  assert.ok(SONAR_WORKFLOW_TIMEOUT_MS > SONAR_FETCH_TIMEOUT_MS);
+
+  // Check the executable wiring without running Omega or contacting Sonar.
+  const watch = await readFile(new URL('../triage-watch.mjs', import.meta.url), 'utf8');
+  assert.match(watch, /const\s*\{\s*SONAR_WORKFLOW_TIMEOUT_MS,\s*verifySonarGate\s*\}\s*=\s*await import\('\.\/gate\/exact-sonar\.mjs'\)/);
+  assert.match(watch, /runner\.run\(workflow\.workflow,\s*\{\s*input:\s*expected,\s*signal:\s*AbortSignal\.timeout\(SONAR_WORKFLOW_TIMEOUT_MS\)\s*\}\)/);
 });
 
 test('shares the 35-second default timeout across analysis search and quality gate', async t => {

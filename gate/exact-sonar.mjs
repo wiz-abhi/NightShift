@@ -1,5 +1,9 @@
 import { pathToFileURL } from 'node:url';
 
+export const SONAR_FETCH_TIMEOUT_MS = 35_000;
+// Leave headroom for native workflow bookkeeping after the shared fetch budget.
+export const SONAR_WORKFLOW_TIMEOUT_MS = SONAR_FETCH_TIMEOUT_MS + 10_000;
+
 const API = 'https://sonarcloud.io/api/';
 const PAGE_SIZE = 50;
 const MAX_BYTES = 256 * 1024;
@@ -74,7 +78,7 @@ export async function verifySonarGate(options = {}) {
       return { decision: 'HOLD', reason: 'unsupported scope: expected branch' };
     }
     ({ sha, projectKey = 'wiz-abhi_NightShift', branch = 'main',
-      fetchImpl = globalThis.fetch, timeoutMs = 35000 } = options);
+      fetchImpl = globalThis.fetch, timeoutMs = SONAR_FETCH_TIMEOUT_MS } = options);
   } catch {
     return { decision: 'HOLD', reason: 'invalid options' };
   }

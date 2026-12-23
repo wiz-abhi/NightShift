@@ -19,7 +19,7 @@ async function runSourceGate(sha) {
     const { AgentWorkflowRunner, defineWorkflow, OmegaRuntime, toolStep } = await import('@future-agi/omega-core');
     const { InMemoryMemoryStore } = await import('@future-agi/omega-memory');
     const { tool } = await import('@future-agi/omega-sdk');
-    const { verifySonarGate } = await import('./gate/exact-sonar.mjs');
+    const { SONAR_WORKFLOW_TIMEOUT_MS, verifySonarGate } = await import('./gate/exact-sonar.mjs');
     const verify = tool({ name: 'verify_exact_public_source',
       description: 'Reads the public Sonar gate for the immutable source revision only.', inputSchema: { type: 'object' },
       async execute() {
@@ -34,7 +34,9 @@ async function runSourceGate(sha) {
     const runner = new AgentWorkflowRunner({ runtime, journal: false, onEvent(event) {
       workflowRunId ??= event.workflowRunId ?? null;
     } });
-    const result = await runner.run(workflow.workflow, { input: expected, signal: AbortSignal.timeout(10_000) });
+    const result = await runner.run(workflow.workflow, {
+      input: expected, signal: AbortSignal.timeout(SONAR_WORKFLOW_TIMEOUT_MS)
+    });
     succeeded = result.status === 'succeeded' && result.id === workflowRunId && toolCalls === 1 && !!observed;
     workflowRunId = result.id ?? workflowRunId;
   } catch { /* No exception text, request data or transport details in evidence. */ }
