@@ -1,0 +1,12 @@
+# Independent R1: offline duplicate-label crash rehearsal
+
+**Scope.** This was a fresh independent rerun, not a reconstruction of a prior trial. The reviewer copied only the frozen ten-entry R0-6563dc2f4758 source snapshot into a temporary directory and verified all ten file hashes. No changes were made to the source snapshot or the live build. Source manifest SHA-256: `6563dc2f47589924bb5be57cd1ef2967387ee65f59361355810a761f8881f1b9`. The three locally available, read-only shared Omega packages (core, SDK, memory) each reported version 1.9.0; this is not evidence of a fresh registry install. Runtime: Node.js v24.24.0.
+
+|Command|Real UTC start|Real UTC end|Exit|Actual evidence|
+|---|---|---|---:|---|
+|`node demo.js`|2026-12-23T04:41:28.796Z|2026-12-23T04:41:33.300Z|0|[Complete, unedited stdout JSON](r1-demo-stdout.json)|
+|`node --test`|2026-12-23T04:41:33.300Z|2026-12-23T04:41:33.419Z|0|[Complete test-discovery stdout](r1-node-test.txt): **0 tests, 0 suites**. Exit 0 is not a passing test suite.|
+
+**Result.** Logical run `workflow_run_4b449417-2429-4efc-b1e1-85ca3e433532`; checkpoint `workflow_checkpoint_2aacc5ad-9036-4988-90ed-5db88569898d`. The supervisor reports a real `SIGKILL` at `commit-before-ack`. PID 20 became PID 32; the resume execution has its own ID `workflow_run_eb451500-c2a7-4a03-835e-b43478849e4b`. The independent read-only connection observed 1 label before restart; 3 input attempts produced 2 local label rows and 2 envelopes in total. Surveyor and Investigator completion events are on the first PID; Remediator and Verifier completion events are on the second.
+
+**Interpretation and limits.** The sink and receipts are in one local SQLite database. This exercises an intentionally authored offline shipping-label fixture and an actual worker crash, not a real shipping or payment integration. It records completed step events, not external execution counters for every previously finished stage. The baseline duplicate rows are static illustrative JSON, not an independently run buggy producer. The supervisor disposes its scratch state, so the JSON is the captured observation, not a retained DB for subsequent inspection. No runtime Tirion-to-Sonar repair, passing quality gate, six-hour run, submission video, or clean-clone install is established by this experiment. Original stdout is retained without field edits after a public-field check: synthetic IDs, receipt counts and PIDs only; no provider credentials, personal addresses, or absolute paths.

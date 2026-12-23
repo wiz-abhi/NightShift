@@ -1,0 +1,21 @@
+{
+  "source": "SonarQube Cloud public Web API",
+  "statusObservedAtUtc": "2026-12-23T04:41:12Z",
+  "projectKey": "wiz-abhi_NightShift",
+  "branch": "main",
+  "revision": "0ad22e4b3e24ea4403fce5abda9b4dd3e02fdd57",
+  "analysisId": "9716b912-31b1-4624-b51e-64d8b0d7d34e",
+  "analysisDateUtc": "2026-12-23T04:40:45Z",
+  "revisionLookup": "https://sonarcloud.io/api/project_analyses/search?project=wiz-abhi_NightShift&branch=main&ps=100",
+  "gateVerdictUrl": "https://sonarcloud.io/api/qualitygates/project_status?analysisId=9716b912-31b1-4624-b51e-64d8b0d7d34e",
+  "gateStatus": "OK",
+  "ignoredConditions": false,
+  "conditions": [
+    {"status":"OK","metricKey":"new_reliability_rating","comparator":"GT","errorThreshold":"1","actualValue":"1"},
+    {"status":"OK","metricKey":"new_security_rating","comparator":"GT","errorThreshold":"1","actualValue":"1"},
+    {"status":"OK","metricKey":"new_maintainability_rating","comparator":"GT","errorThreshold":"1","actualValue":"1"},
+    {"status":"OK","metricKey":"new_duplicated_lines_density","comparator":"GT","errorThreshold":"3","actualValue":"0.0"},
+    {"status":"OK","metricKey":"new_security_hotspots_reviewed","comparator":"LT","errorThreshold":"100","actualValue":"100.0"}
+  ],
+  "scope": "A passing quality gate for this revision. Coverage was not a listed condition. No claim about a later main revision, independent tests, six-hour run, video or submission."
+}

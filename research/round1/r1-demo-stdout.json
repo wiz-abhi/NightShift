@@ -1,0 +1,65 @@
+{
+  "runId": "workflow_run_4b449417-2429-4efc-b1e1-85ca3e433532",
+  "checkpoint": "workflow_checkpoint_2aacc5ad-9036-4988-90ed-5db88569898d",
+  "checkpointFileHash": "bc76d4a49947b73a45f4b3d8104295d5fd62b66be4252e912bf6384c1f85c0af",
+  "firstPid": 20,
+  "resumedPid": 32,
+  "firstExecution": "workflow_run_4b449417-2429-4efc-b1e1-85ca3e433532",
+  "resumedExecution": "workflow_run_eb451500-c2a7-4a03-835e-b43478849e4b",
+  "stop": "commit-before-ack",
+  "signal": "SIGKILL",
+  "effectsBeforeResume": 1,
+  "attempts": [
+    {
+      "pid": 20,
+      "source": "offline",
+      "eventId": "eee583a1-2f7f-428d-94f6-3cba54a1a345"
+    },
+    {
+      "pid": 32,
+      "source": "offline",
+      "eventId": "eee583a1-2f7f-428d-94f6-3cba54a1a345"
+    },
+    {
+      "pid": 32,
+      "source": "offline",
+      "eventId": "5fa9c195-ea2a-4a67-aa34-4ee8c4f38f97"
+    }
+  ],
+  "completedActions": [
+    {
+      "node": "input",
+      "pid": 20,
+      "executionId": "workflow_run_4b449417-2429-4efc-b1e1-85ca3e433532"
+    },
+    {
+      "node": "Surveyor",
+      "pid": 20,
+      "executionId": "workflow_run_4b449417-2429-4efc-b1e1-85ca3e433532"
+    },
+    {
+      "node": "Investigator",
+      "pid": 20,
+      "executionId": "workflow_run_4b449417-2429-4efc-b1e1-85ca3e433532"
+    },
+    {
+      "node": "Remediator",
+      "pid": 32,
+      "executionId": "workflow_run_eb451500-c2a7-4a03-835e-b43478849e4b"
+    },
+    {
+      "node": "Verifier",
+      "pid": 32,
+      "executionId": "workflow_run_eb451500-c2a7-4a03-835e-b43478849e4b"
+    },
+    {
+      "node": "final",
+      "pid": 32,
+      "executionId": "workflow_run_eb451500-c2a7-4a03-835e-b43478849e4b"
+    }
+  ],
+  "outcomes": {
+    "labels": 2,
+    "envelopes": 2
+  }
+}

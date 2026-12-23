@@ -25,3 +25,22 @@ Round / time (IST + UTC if timing matters) / source SHA or artifact digest / evi
 Tirion-Sonar • Omega • integration • trust • demo: each score + source → sum/100 only if all evaluated.  
 Eligibility: real Tirion, nonempty main gate, Omega, ≥6h untouched, real restart, video/feedback: …  
 Consensus & dissent / P0-P2 weakness → proposed Tirion intervention → owner + due / verdict after independent retest / unresolved limitations: …
+
+## R1 — first genuine recovery pilot, December 23, ~10:10 IST
+**Verdict: narrow recovery pilot reproduced; entry not yet qualified.** [Public immutable source](https://github.com/wiz-abhi/NightShift/commit/0ad22e4b3e24ea4403fce5abda9b4dd3e02fdd57) mirrors ten files in the genuine local Tirion snapshot b5662db01abd608381ff03102fd1b17473e0bb93. Receipt-checked independent review snapshot manifest 6563dc2f4758. No dedicated suite existed at this commit: test discovery found **0 tests**, not a passing test suite. No valid six-hour run, verified substantive main gate, final video, feedback or submission at review time.
+
+| Independent reviewer | Tirion/Sonar /25 | Omega /25 | Integration /20 | Trust /20 | Video /10 | Total |
+|---|---:|---:|---:|---:|---:|---:|
+| Demo/evidence; reran from clean temp copy | 8 | 12 | 1 | 6 | 0 | 27 |
+| Product; checked all 10 manifest entries and inspected sources, not a second execution | 8 | 13 | 2 | 7 | 0 | 30 |
+| Rules; checked source and qualification against operator evidence | 11 | 14 | 2 | 9 | 0 | 36 |
+| **Mean** | **9** | **13** | **1.7** | **7.3** | **0** | **31** |
+
+Source built with authentic Tirion. Operator pilot workflow_run_67f8d8f4-51ff-45b2-9960-27e25ac1a77b; independent workflow_run_65f1bc0d-454b-4053-a391-25e3d116d263 (PIDs 28 → 40). The real program stopped after one effect was durably committed, restarted natively with the same logical run ID (new execution ID), and three attempts produced two label rows. Completed-stage receipts show old Surveyor/Investigator, new Verifier. This proves a specific death boundary in the authored sample, not all preregistered cases or universal exactly-once. Reviewers differ in how much standalone credit to assign for the genuine tool chain; all identified **runtime integration** as the weakest engineering criterion.
+- **P0 integration and qualification → Product + Gate + Core:** replace the fixed remediation decision with a real bounded runtime Omega → Tirion code-and-test repair of an explicitly controlled executable sample, log independent before/after, bind to exact-revision Sonar. Stale/unknown/red never approves. Preserve prerequisite for real untouched 375m workload; start as early as reliable.
+- **P1 trust → Core + reviewers:** discoverable K/H behavioral tests with independent read-only sink checks and stable earlier receipt IDs, including separate intents on same order, before/after death, conflicts, and negative controls drop-all/accept-all/order-only. Surface repeat vs completed work and preserve actual evidence instead of cleaning every trace. CLI success cannot fill the missing checks.
+- **P2 presentation → Demo:** draft the first authentic clip, keep real **separate** CRASH evidence; record the needed human action rather than simulating it. Film + LONG cannot score until they exist.
+
+**Response:** Core, Gate and Repair are parallel, isolated, official Tirion lanes on Sol medium (new work) with a single integration owner. Their operators must recuse from independent scoring on their own components; use unaffected reviewers and Lina. Next R2 compares those P0/P1 outcomes against this frozen baseline. R1 is never retroactively rescored.
+
+**Evidence added after scoring (R1 unchanged):** [independently rerun pilot with new IDs](../research/round1/r1-independent-review.md), [unaltered observed stdout](../research/round1/r1-demo-stdout.json), [0-test discovery output](../research/round1/r1-node-test.txt), [immutable Sonar result for pilot SHA](../research/evidence/sonar-0ad22e4.json). The later green code gate and interim 6/8 tests do not alter this snapshot's pre-verification scores.
