@@ -81,7 +81,7 @@ For real inference or the 375-minute integrated watch, follow the [operator guid
 
 | Location | Contents |
 |---|---|
-| [Crash demo](demo.js) · [Supervisor](supervisor.js) · [Worker](worker.js) | Process termination, restart and workflow execution |
+| [Crash demo](demo.js) · [Supervisor](src/supervisor.js) · [Worker](src/worker.js) | Process termination, restart and workflow execution |
 | [Trace](long.js) · [Watch](triage-watch.mjs) · [Checker](triage-watch-check.mjs) | Scheduling, observation and evidence verification |
 | [triage](triage/) · [handover](handover/) · [gate](gate/) | Model roles and source admission |
 | [tools](tools/) · [test](test/) | Launchers, reports, independent controls and tests |

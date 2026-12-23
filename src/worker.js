@@ -25,7 +25,7 @@ async function execute({ mode, input, checkpointDigest }) {
     }), inputFrom ? { inputFrom } : {});
     const bundle = defineWorkflow({ name: 'RetryLedger', steps: [
       role('Surveyor', async ({ deliveries }) => {
-        const fixture = JSON.parse(await readFile(new URL('./fixtures/baseline.json', import.meta.url), 'utf8'));
+        const fixture = JSON.parse(await readFile(new URL('../fixtures/baseline.json', import.meta.url), 'utf8'));
         const keys = fixture.labels.map(r => JSON.stringify([r.source, r.intentId]));
         return { duplicateFixtureRows: keys.length - new Set(keys).size, deliveries };
       }, 'input'),

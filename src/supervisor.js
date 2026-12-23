@@ -8,7 +8,7 @@ import { load } from './journal.js';
 import { inspect, verifyLabels } from './verify.js';
 
 export async function disposable(fn) {
-  const dir = await mkdtemp(fileURLToPath(new URL('./.retryledger-', import.meta.url)));
+  const dir = await mkdtemp(fileURLToPath(new URL('../.retryledger-', import.meta.url)));
   try { return await fn(dir); } finally { await rm(dir, { recursive: true, force: true }); }
 }
 

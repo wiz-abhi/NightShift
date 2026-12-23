@@ -117,7 +117,7 @@ function mutant(policy) {
 async function main() {
   const args=process.argv.slice(2);
   if(args.length && !(args.length===2 && args[0]==='--sink')) throw Error('usage: node tools/qa/independent-acceptance.mjs [--sink path/to/sink.js]');
-  const path=args.length?resolve(args[1]):fileURLToPath(new URL('../../sink.js',import.meta.url));
+  const path=args.length?resolve(args[1]):fileURLToPath(new URL('../../src/sink.js',import.meta.url));
   const hash=createHash('sha256').update(await readFile(path)).digest('hex');
   const {openSink}=await import(pathToFileURL(path).href);
   const report={suite:'Astra auxiliary offline acceptance',subjectSha256:hash,startedAt:new Date().toISOString(),cases:{},calibration:{},pending:{H5:'physical pre-effect recovery not run by this harness',H6:'physical post-effect recovery not run by this harness'}};

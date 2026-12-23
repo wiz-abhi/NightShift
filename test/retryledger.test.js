@@ -5,10 +5,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
-import { digest } from '../journal.js';
-import { openSink } from '../sink.js';
-import { demonstrate } from '../supervisor.js';
-import { inspect, verifyLabels } from '../verify.js';
+import { digest } from '../src/journal.js';
+import { openSink } from '../src/sink.js';
+import { demonstrate } from '../src/supervisor.js';
+import { inspect, verifyLabels } from '../src/verify.js';
 
 const first = { source: 'alpha', eventId: 'evt-1', intentId: 'intent-1', orderId: 'order-1',
   items: [{ sku: 'A', units: 1 }, { sku: 'B', units: 2 }] };

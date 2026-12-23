@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { writeSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { openSink } from '../sink.js';
+import { openSink } from '../src/sink.js';
 
 // Intercept only this child's COMMIT: use the real handler and die with its writes pending.
 const exec = DatabaseSync.prototype.exec;

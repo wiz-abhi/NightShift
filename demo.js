@@ -1,4 +1,4 @@
-import { disposable, demonstrate } from './supervisor.js';
+import { disposable, demonstrate } from './src/supervisor.js';
 const live = process.argv.includes('--live');
 function showCheckpoint({ pid, signal, stop, checkpoint, next, labels }) {
   console.error(`1  Worker ${pid} exited via ${signal} (${stop}). SQLite labels before restart: ${labels}`);

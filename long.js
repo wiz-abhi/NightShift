@@ -7,11 +7,11 @@ import { fileURLToPath } from 'node:url';
 import { AgentWorkflowRunner, defineWorkflow, OmegaRuntime, toolStep } from '@future-agi/omega-core';
 import { tool } from '@future-agi/omega-sdk';
 import { InMemoryMemoryStore } from '@future-agi/omega-memory';
-import { digest } from './journal.js';
+import { digest } from './src/journal.js';
 import { FAST_MINUTE_MS, LAST_MINUTE, POLICY, SOURCES, WALL_MINUTE_MS, parseTrace, waitUntil } from './long-contract.js';
 import { assertBatchDeadline, assertEventClock, checkLong } from './long-check.js';
-import { openSink } from './sink.js';
-import { verifyLabels } from './verify.js';
+import { openSink } from './src/sink.js';
+import { verifyLabels } from './src/verify.js';
 
 const sourceUrl = path => new URL(path, import.meta.url);
 const receipt = ({ ordinal, lines }) => ({ source: 'uci-trace', orderId: `order-${ordinal}`,

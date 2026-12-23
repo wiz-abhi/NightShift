@@ -5,7 +5,7 @@ import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { openSink } from '../sink.js';
+import { openSink } from '../src/sink.js';
 import { referenceMaterial, checkScopedDatabase } from '../triage/material-authority.mjs';
 import { classifyResult, MODEL_ID, observationFromLedger } from '../triage-watch-check.mjs';
 import { investigateObservation } from '../triage/investigate.mjs';

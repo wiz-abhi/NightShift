@@ -3,9 +3,9 @@ import { constants, lstatSync, readdirSync, realpathSync } from 'node:fs';
 import { open, readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { digest } from './journal.js';
+import { digest } from './src/journal.js';
 import { FAST_MINUTE_MS, LAST_MINUTE, POLICY, SOURCES, WALL_MINUTE_MS, parseTrace } from './long-contract.js';
-import { inspect, verifyLabels } from './verify.js';
+import { inspect, verifyLabels } from './src/verify.js';
 
 const MAX_CLOCK_DRIFT_MS = 5_000;
 const MAX_BATCH_LATENESS_MS = 120_000;

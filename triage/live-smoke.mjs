@@ -2,7 +2,7 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { openSink } from '../sink.js';
+import { openSink } from '../src/sink.js';
 import { investigateObservation } from './investigate.mjs';
 
 const label = 'Synthetic negative control: not model proof';

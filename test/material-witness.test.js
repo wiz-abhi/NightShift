@@ -6,8 +6,8 @@ import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { openSink } from '../sink.js';
-import { inspect, verifyLabels } from '../verify.js';
+import { openSink } from '../src/sink.js';
+import { inspect, verifyLabels } from '../src/verify.js';
 
 const goods = [{ sku: 'BRUSH', units: 2 }, { sku: 'INK', units: 3 }];
 const first = { source: 'shop', eventId: 'a', intentId: 'one', orderId: 'common', items: goods };

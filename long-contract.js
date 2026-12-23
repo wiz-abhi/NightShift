@@ -4,7 +4,7 @@ export const LAST_MINUTE = 375;
 export const WALL_MINUTE_MS = 60_000;
 export const FAST_MINUTE_MS = 2;
 export const SOURCES = ['data/trace.csv', 'data/ATTRIBUTION.md', 'long.js', 'long-contract.js',
-  'long-check.js', 'sink.js', 'verify.js', 'journal.js', 'package.json', 'package-lock.json'];
+  'long-check.js', 'src/sink.js', 'src/verify.js', 'src/journal.js', 'package.json', 'package-lock.json'];
 export const POLICY = { ackLossEvery: 10, duplicateEvery: 15, maxAttempts: 2 };
 
 export function parseTrace(csv) {
