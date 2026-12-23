@@ -16,7 +16,9 @@ npm ci
 npm run demo:crash
 ```
 
-**What to look for:** SIGKILL after commit, before ACK; one durable effect before restart; a new PID resuming the checkpoint; then three attempts but only two labels. One is the original intent, the other is distinct work. [Original capture and exact outputs](https://github.com/wiz-abhi/NightShift/blob/7c7b68eb01d3d56570d97770df1c735a3dc175d3/research/round1/r1-demo-stdout.json).
+**What to look for:** SIGKILL after commit, before ACK; one durable effect before restart; a new PID resuming the checkpoint; then three attempts but only two labels. One is the original intent, the other is distinct work. [First-round capture and exact outputs](https://github.com/wiz-abhi/NightShift/blob/7c7b68eb01d3d56570d97770df1c735a3dc175d3/research/round1/r1-demo-stdout.json).
+
+[Final public launch revision: separate cold SIGKILL output](research/final-crash/crash.json) · [pre-commit rollback test](research/final-crash/before-commit.tap). A new process, not an in-process mock, retries the unacknowledged delivery.
 
 For a larger offline check, from that same repo root:
 

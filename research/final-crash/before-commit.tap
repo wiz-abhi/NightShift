@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: SIGKILL before COMMIT rolls back pending effect and envelope; retry creates the effect
+ok 1 - SIGKILL before COMMIT rolls back pending effect and envelope; retry creates the effect
+  ---
+  duration_ms: 79.579124
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 200.249965
