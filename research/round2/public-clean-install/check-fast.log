@@ -1,0 +1,21 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> retryledger@0.1.0 check:long
+> node long-check.js .retryledger-smoke
+
+{
+  "runId": "a1a9e5f9-dcb5-49c8-bf6f-0337cfea51c0",
+  "mode": "FAST_NOT_QUALIFYING",
+  "qualifying": false,
+  "elapsedMs": 765.5734319999999,
+  "activeMs": 332.86759199999915,
+  "idleMs": 432.70584000000076,
+  "finalized": 97,
+  "held": 0,
+  "pending": 0,
+  "attempts": 109,
+  "retries": 12,
+  "ackLosses": 9,
+  "acks": 100,
+  "lastMinute": 375
+}
