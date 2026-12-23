@@ -1,0 +1,70 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> retryledger@0.1.0 demo:crash
+> node demo.js
+
+{
+  "runId": "workflow_run_a8c9a7ae-d2e2-4145-9300-395dbfc67752",
+  "checkpoint": "workflow_checkpoint_c685d4bd-e161-4034-b8a9-c1956cfdcede",
+  "checkpointFileHash": "6cef7ecb37a2fa29a420eb8e9d30a9370e929aea6f40ea51c8eb68a7df1f6337",
+  "firstPid": 31,
+  "resumedPid": 43,
+  "firstExecution": "workflow_run_a8c9a7ae-d2e2-4145-9300-395dbfc67752",
+  "resumedExecution": "workflow_run_7c317adf-9255-4c32-a672-778e575582e9",
+  "stop": "commit-before-ack",
+  "signal": "SIGKILL",
+  "effectsBeforeResume": 1,
+  "attempts": [
+    {
+      "pid": 31,
+      "source": "offline",
+      "eventId": "1b25ffc5-1c02-4376-b63a-0410cb7934d0"
+    },
+    {
+      "pid": 43,
+      "source": "offline",
+      "eventId": "1b25ffc5-1c02-4376-b63a-0410cb7934d0"
+    },
+    {
+      "pid": 43,
+      "source": "offline",
+      "eventId": "433caf70-d0a6-4df0-8e98-7f5878d9404e"
+    }
+  ],
+  "completedActions": [
+    {
+      "node": "input",
+      "pid": 31,
+      "executionId": "workflow_run_a8c9a7ae-d2e2-4145-9300-395dbfc67752"
+    },
+    {
+      "node": "Surveyor",
+      "pid": 31,
+      "executionId": "workflow_run_a8c9a7ae-d2e2-4145-9300-395dbfc67752"
+    },
+    {
+      "node": "Investigator",
+      "pid": 31,
+      "executionId": "workflow_run_a8c9a7ae-d2e2-4145-9300-395dbfc67752"
+    },
+    {
+      "node": "Remediator",
+      "pid": 43,
+      "executionId": "workflow_run_7c317adf-9255-4c32-a672-778e575582e9"
+    },
+    {
+      "node": "Verifier",
+      "pid": 43,
+      "executionId": "workflow_run_7c317adf-9255-4c32-a672-778e575582e9"
+    },
+    {
+      "node": "final",
+      "pid": 43,
+      "executionId": "workflow_run_7c317adf-9255-4c32-a672-778e575582e9"
+    }
+  ],
+  "outcomes": {
+    "labels": 2,
+    "envelopes": 2
+  }
+}

@@ -1,5 +1,5 @@
 # RetryLedger — team board
-**Snapshot: 23 Dec 2026, 10:32 IST.** Canonical mutable operations board. [Living strategy and chronological log](../PLAN.md) · [Research](../research/) · [Public repo](https://github.com/wiz-abhi/NightShift). This board is not the submission and a checked-off preparation task is not qualifying evidence.
+**Snapshot: 23 Dec 2026, 10:42 IST.** Canonical mutable operations board. [Living strategy and chronological log](../PLAN.md) · [Research](../research/) · [Public repo](https://github.com/wiz-abhi/NightShift). This board is not the submission and a checked-off preparation task is not qualifying evidence.
 
 **Status:** done = verified deliverable; active = being worked now, not yet proven; blocked = a named prerequisite failed/is missing; pending = not started. Owners are operational lanes, not registered human teammates. Placeholder IDs are not evidence: link an immutable artifact, actual analysis or log before changing a task to done.
 
@@ -33,6 +33,9 @@
 | 24 | Offline morning report • Demo (direct Astra) | verified locally, not released | 13,14 | Isolated tools/report/morning.mjs + test; 22/22 synthetic tests and real FAST + CRASH report reviewed. | Never invent an operator decision, claim a pending gate passed or label FAST six hours. |
 | 25 | True Sonar repairs • Rules, Judges, Demo as Tirion operators | done on PR1/PR2 | 19,23 | PR1 S2871 CLOSED/FIXED, PR2 six source spots/seven issues CLOSED/FIXED. 34 distinctly discovered tests green, zero skipped. No threshold change. | Fix in isolated official Tirion lanes, independently re-run tests then verify current candidate and main. |
 | 26 | Unattended launch readiness • Tech + Co/Lina | blocked, no run started | 11–13,19,20,23 | [Start checklist](PREFLIGHT.md); first real live repair exited 75, provider unavailable, no patch. | Support normal authorized provider environment; one bounded rehearsal; honor owner-selected Dot cloud. |
+| 27 | Bounded native Omega investigator • Rules/Tech | functional local role, integration pending | 05,08,12 | [Development and blind limits](../research/local-model-limitations.md); no independent raw reasoning claim. | Pin licensed model/runtime, verify ten input-dependent calls from real cadence and independent evidence/guard receipts. |
+| 28 | Native advisory handover • Market operates Tirion; Rules tests; Tech integrates | active | 27 | Distinct editor receives verified investigator output, never authorizes writes. | Demonstrate genuine second-role call/receipt link and grounded advice, safely withhold unsupported content. |
+| 29 | Pre-run release review • Co assigns 3 independent reviewers | waiting for frozen build | 12,23,26–28 | [Criteria and residual risks](PREFLIGHT.md), [earlier actual rounds](JUDGING_ROUNDS.md). | On one immutable source, publish five-axis scores, leave LONG/video points unearned, no critical runtime or sponsor red before launch. |
 
 **Clock:** submission closes 23:59 IST, Dec 23 (18:29 UTC). The 375-minute workload's last mathematical start is 17:44 IST **with no** time for drain, upload or submission; start much earlier. Preregistered files and elapsed Git history are not substitutes for a genuinely completed, uninterrupted run. If a required gate is missed, disclose it.
 
