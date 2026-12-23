@@ -1,0 +1,22 @@
+✔ binds a nonfirst full-SHA match to its analysis gate on the requested branch (9.598238ms)
+✔ does not query a stale green gate or page beyond the scanned records (0.756533ms)
+✔ holds for exact analysis with status ERROR (0.692727ms)
+✔ holds for exact analysis with status WARN (0.400275ms)
+✔ holds for exact analysis with status NONE (0.668601ms)
+✔ holds for exact analysis with status undefined (0.675591ms)
+✔ holds for exact analysis with status ok (0.48308ms)
+✔ rejects invalid inputs before any request (0.521438ms)
+✔ times out and aborts a fetch that ignores cancellation (11.081089ms)
+✔ holds on HTTP failures, thrown fetch errors and redirected responses (1.798349ms)
+✔ selects the newest matching timestamp regardless of row order or timezone offset (1.410022ms)
+✔ holds on tied or invalid timestamps and on conflicting use of one id (0.611314ms)
+✔ holds on malformed JSON, invalid analysis records, bad paging and oversized bodies (2.994476ms)
+✔ holds if an OK response explicitly names a different analysis (0.439454ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 137.937596

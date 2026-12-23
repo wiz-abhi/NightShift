@@ -1,0 +1,408 @@
+{
+  "suite": "Astra auxiliary offline acceptance",
+  "subjectSha256": "2eb0ee52f0dd409b7936ee267c8a07ff5554acfc96ce2a4a23f01225e39fed99",
+  "startedAt": "2026-12-23T04:47:33.062Z",
+  "cases": {
+    "K1": {
+      "status": "PASS",
+      "steps": [
+        {
+          "delivery": 1,
+          "outcome": "CREATED",
+          "effects": [
+            {
+              "id": 1,
+              "value": "A I01 O70 2"
+            }
+          ],
+          "holds": []
+        }
+      ]
+    },
+    "K2": {
+      "status": "PASS",
+      "steps": [
+        {
+          "delivery": 1,
+          "outcome": "CREATED",
+          "effects": [
+            {
+              "id": 1,
+              "value": "A I02 O71 4"
+            }
+          ],
+          "holds": []
+        },
+        {
+          "delivery": 2,
+          "outcome": "REPLAY",
+          "effects": [
+            {
+              "id": 1,
+              "value": "A I02 O71 4"
+            }
+          ],
+          "holds": []
+        }
+      ]
+    },
+    "K3": {
+      "status": "PASS",
+      "steps": [
+        {
+          "delivery": 1,
+          "outcome": "CREATED",
+          "effects": [
+            {
+              "id": 1,
+              "value": "A I03 O72 1"
+            }
+          ],
+          "holds": []
+        },
+        {
+          "delivery": 2,
+          "outcome": "CREATED",
+          "effects": [
+            {
+              "id": 1,
+              "value": "A I03 O72 1"
+            },
+            {
+              "id": 2,
+              "value": "A I04 O72 1"
+            }
+          ],
+          "holds": []
+        }
+      ]
+    },
+    "H1": {
+      "status": "PASS",
+      "steps": [
+        {
+          "delivery": 1,
+          "outcome": "CREATED",
+          "effects": [
+            {
+              "id": 1,
+              "value": "A I11 O80 3"
+            }
+          ],
+          "holds": []
+        },
+        {
+          "delivery": 2,
+          "outcome": "REPLAY",
+          "effects": [
+            {
+              "id": 1,
+              "value": "A I11 O80 3"
+            }
+          ],
+          "holds": []
+        },
+        {
+          "delivery": 3,
+          "outcome": "REPLAY",
+          "effects": [
+            {
+              "id": 1,
+              "value": "A I11 O80 3"
+            }
+          ],
+          "holds": []
+        }
+      ]
+    },
+    "H2": {
+      "status": "PASS",
+      "steps": [
+        {
+          "delivery": 1,
+          "outcome": "CREATED",
+          "effects": [
+            {
+              "id": 1,
+              "value": "A I21 O81 2"
+            }
+          ],
+          "holds": []
+        },
+        {
+          "delivery": 2,
+          "outcome": "CREATED",
+          "effects": [
+            {
+              "id": 1,
+              "value": "A I21 O81 2"
+            },
+            {
+              "id": 2,
+              "value": "B I21 O81 2"
+            }
+          ],
+          "holds": []
+        }
+      ]
+    },
+    "H3": {
+      "status": "PASS",
+      "steps": [
+        {
+          "delivery": 1,
+          "outcome": "CREATED",
+          "effects": [
+            {
+              "id": 1,
+              "value": "A I31 O82 2"
+            }
+          ],
+          "holds": []
+        },
+        {
+          "delivery": 2,
+          "outcome": "HOLD",
+          "effects": [
+            {
+              "id": 1,
+              "value": "A I31 O82 2"
+            }
+          ],
+          "holds": [
+            {
+              "source": "A",
+              "eventId": "E31",
+              "reason": "envelope conflict",
+              "old": "A I31 O82 2",
+              "incoming": "A I31 O82 9"
+            }
+          ]
+        },
+        {
+          "delivery": 3,
+          "outcome": "REPLAY",
+          "effects": [
+            {
+              "id": 1,
+              "value": "A I31 O82 2"
+            }
+          ],
+          "holds": [
+            {
+              "source": "A",
+              "eventId": "E31",
+              "reason": "envelope conflict",
+              "old": "A I31 O82 2",
+              "incoming": "A I31 O82 9"
+            }
+          ]
+        }
+      ]
+    },
+    "H4": {
+      "status": "PASS",
+      "steps": [
+        {
+          "delivery": 1,
+          "outcome": "CREATED",
+          "effects": [
+            {
+              "id": 1,
+              "value": "A I41 O83 1"
+            }
+          ],
+          "holds": []
+        },
+        {
+          "delivery": 2,
+          "outcome": "HOLD",
+          "effects": [
+            {
+              "id": 1,
+              "value": "A I41 O83 1"
+            }
+          ],
+          "holds": [
+            {
+              "source": "A",
+              "eventId": "E42",
+              "reason": "intent conflict",
+              "old": "A I41 O83 1",
+              "incoming": "A I41 O83 7"
+            }
+          ]
+        },
+        {
+          "delivery": 3,
+          "outcome": "CREATED",
+          "effects": [
+            {
+              "id": 1,
+              "value": "A I41 O83 1"
+            },
+            {
+              "id": 2,
+              "value": "A I42 O83 7"
+            }
+          ],
+          "holds": [
+            {
+              "source": "A",
+              "eventId": "E42",
+              "reason": "intent conflict",
+              "old": "A I41 O83 1",
+              "incoming": "A I41 O83 7"
+            }
+          ]
+        }
+      ]
+    },
+    "H7": {
+      "status": "PASS",
+      "steps": [
+        {
+          "delivery": 1,
+          "outcome": "CREATED",
+          "effects": [
+            {
+              "id": 1,
+              "value": "A I71 O86 2"
+            }
+          ],
+          "holds": []
+        },
+        {
+          "delivery": 2,
+          "outcome": "CREATED",
+          "effects": [
+            {
+              "id": 1,
+              "value": "A I71 O86 2"
+            },
+            {
+              "id": 2,
+              "value": "A I72 O86 2"
+            }
+          ],
+          "holds": []
+        },
+        {
+          "delivery": 3,
+          "outcome": "REPLAY",
+          "effects": [
+            {
+              "id": 1,
+              "value": "A I71 O86 2"
+            },
+            {
+              "id": 2,
+              "value": "A I72 O86 2"
+            }
+          ],
+          "holds": []
+        },
+        {
+          "delivery": 4,
+          "outcome": "CREATED",
+          "effects": [
+            {
+              "id": 1,
+              "value": "A I71 O86 2"
+            },
+            {
+              "id": 2,
+              "value": "A I72 O86 2"
+            },
+            {
+              "id": 3,
+              "value": "A I73 O87 1"
+            }
+          ],
+          "holds": []
+        },
+        {
+          "delivery": 5,
+          "outcome": "HOLD",
+          "effects": [
+            {
+              "id": 1,
+              "value": "A I71 O86 2"
+            },
+            {
+              "id": 2,
+              "value": "A I72 O86 2"
+            },
+            {
+              "id": 3,
+              "value": "A I73 O87 1"
+            }
+          ],
+          "holds": [
+            {
+              "source": "A",
+              "eventId": "E72",
+              "reason": "envelope conflict",
+              "old": "A I72 O86 2",
+              "incoming": "A I72 O86 8"
+            }
+          ]
+        },
+        {
+          "delivery": 6,
+          "outcome": "REPLAY",
+          "effects": [
+            {
+              "id": 1,
+              "value": "A I71 O86 2"
+            },
+            {
+              "id": 2,
+              "value": "A I72 O86 2"
+            },
+            {
+              "id": 3,
+              "value": "A I73 O87 1"
+            }
+          ],
+          "holds": [
+            {
+              "source": "A",
+              "eventId": "E72",
+              "reason": "envelope conflict",
+              "old": "A I72 O86 2",
+              "incoming": "A I72 O86 8"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "calibration": {
+    "drop-all": {
+      "status": "REJECTED_AS_EXPECTED",
+      "reason": "H7 step 1: Expected [\"A I71 O86 2\"]; observed []"
+    },
+    "accept-all": {
+      "status": "REJECTED_AS_EXPECTED",
+      "reason": "H7 step 3: Expected [\"A I71 O86 2\",\"A I72 O86 2\"]; observed [{\"id\":1,\"value\":\"A I71 O86 2\"},{\"id\":2,\"value\":\"A I72 O86 2\"},{\"id\":3,\"value\":\"A I71 O86 2\"}]"
+    },
+    "order-only": {
+      "status": "REJECTED_AS_EXPECTED",
+      "reason": "H7 step 2: Expected [\"A I71 O86 2\",\"A I72 O86 2\"]; observed [{\"id\":1,\"value\":\"A I71 O86 2\"}]"
+    }
+  },
+  "pending": {
+    "H5": "physical pre-effect recovery not run by this harness",
+    "H6": "physical post-effect recovery not run by this harness"
+  },
+  "finishedAt": "2026-12-23T04:47:33.088Z",
+  "summary": {
+    "candidatePassed": 8,
+    "candidateRun": 8,
+    "deliveriesInPassingCases": 22,
+    "physicalPending": 2,
+    "mutantsRejectedAsExpected": 3,
+    "failedChecks": 0
+  }
+}
