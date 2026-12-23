@@ -19,6 +19,21 @@ A queue can deliver the same job twice if a worker dies before acknowledging it.
 
 RetryLedger lets developers rehearse both cases locally. Omega restores the workflow from a checkpoint, and an independent verifier counts the labels in SQLite. The orders and labels are fixtures. No carrier receives a request.
 
+## V2 developer preview
+
+The submitted build is preserved on [main](https://github.com/wiz-abhi/NightShift/tree/bf86baae3e86de1e48dbd0de9d8ef936d641f903). The features below were added after the overnight run. Use Node.js 22.18+ and run `npm ci` in this checkout.
+
+```bash
+run=runs/dac85a18-0021-470a-8a94-4e61b8451920
+npm run ledger -- report "$run" dashboard.html
+npm run ledger -- evaluate "$run"
+npm run ledger -- benchmark --iterations 3 --workers 4
+```
+
+Open the [standalone dashboard](tools/report/DASHBOARD.md) locally. To inspect a fresh offline run, use `npm run ledger -- replay my-replay` followed by `npm run ledger -- report my-replay replay.html`. Choose new output names for each run. The [SQLite adapter](src/adapters/README.md) shows how to apply the same retry policy to an inventory job.
+
+[CLI and evidence guide](docs/guides/V2.md) · [Recovery benchmark](benchmarks/README.md)
+
 ## Try the crash test first
 
 Use Linux or Ubuntu on WSL2 with Git, npm and Node.js 22.18 or newer. The demo needs no API keys or model downloads.
