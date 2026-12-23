@@ -6,7 +6,7 @@ import {
 } from 'node:fs';
 import { basename, dirname, isAbsolute, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { setTimeout } from 'node:timers/promises';
+import { setTimeout as delay } from 'node:timers/promises';
 
 const MIN_FREE_BYTES = 1024n ** 3n;
 const MIN_FREE_INODES = 1024n;
