@@ -7,6 +7,7 @@ import { isAbsolute, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { checkLong } from './long-check.js';
+import { referenceMaterial, checkScopedDatabase } from './triage/material-authority.mjs';
 import { SOURCES, WALL_MINUTE_MS } from './long-contract.js';
 
 export const ROOT = realpathSync(fileURLToPath(new URL('.', import.meta.url)));
@@ -20,7 +21,7 @@ export const MODEL_ID = `Qwen2.5-0.5B-Instruct-Q4_K_M@${MODEL_HASH}`;
 export const ENDPOINT = 'http://127.0.0.1:18092/v1';
 export const PROVIDER = 'local:receipt-triage';
 export const ordinalCompare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
-export const RUNTIME = [...SOURCES, 'triage/investigate.mjs', 'triage-watch.mjs', 'triage-watch-check.mjs', 'gate/exact-sonar.mjs'].sort(ordinalCompare);
+export const RUNTIME = [...SOURCES, 'triage/investigate.mjs', 'triage/material-authority.mjs', 'triage-watch.mjs', 'triage-watch-check.mjs', 'gate/exact-sonar.mjs'].sort(ordinalCompare);
 export const HANDOVER = 'handover/review.mjs';
 export const HANDOVER_ORDINALS = Object.freeze([10, 97]);
 export const RELEASE_LIMIT = 16 * 1024 * 1024;
@@ -210,12 +211,12 @@ export function readJournal(path) {
   return text.slice(0, -1).split('\n').map(JSON.parse);
 }
 
-export function observationFromLedger(ledger, ordinal, minute) {
+export function observationFromLedger(ledger, ordinal, minute, { includeMaterial = true } = {}) {
   const issued = ledger.find(e => e.kind === 'candidate' && e.ordinal === ordinal && e.minute === minute);
   const drain = ledger.find(e => e.kind === 'batch-drained' && e.minute === minute);
   assert.ok(issued && drain && issued.seq < drain.seq, 'unverified issued receipt');
-  const { source, eventId, intentId, orderId } = issued.event;
-  return { drain, observation: { observationId: `${issued.runId}:${ordinal}`, receipt: { source, eventId, intentId, orderId },
+  const { source, eventId, intentId, orderId, items } = issued.event;
+  return { drain, observation: { observationId: `${issued.runId}:${ordinal}`, receipt: { source, eventId, intentId, orderId }, ...(includeMaterial ? {issuedItems: structuredClone(items)} : {}),
     events: ledger.filter(e => KINDS.includes(e.kind) && e.seq > issued.seq && e.seq < drain.seq &&
       e.minute === minute && e.ordinal === ordinal && e.eventId === eventId) } };
 }
@@ -227,7 +228,7 @@ const int = n => Number.isSafeInteger(n) && n >= 0;
 const finite = n => Number.isFinite(n) && n >= 0;
 
 // A fixture can exercise these branches; this function alone does not attest to inference.
-export function classifyResult(result, observation) {
+export function classifyResult(result, observation, { requireMaterial = false } = {}) {
   const { observationId, events } = observation;
   const effects = events.filter(e => e.kind === 'effect-result').map(e => e.disposition);
   assert.ok(effects.length && effects.every(e => ['CREATED', 'REPLAY', 'HOLD'].includes(e)));
@@ -249,6 +250,7 @@ export function classifyResult(result, observation) {
     const check = { PASS_OBSERVE: 'one-clean-effect', REPLAY_WITNESS: 'one-effect-replay', HOLD_REVIEW: 'durable-hold' }[guard];
     assert.equal(diagnostic?.check, check);
     assert.equal(diagnostic.ok, true);
+    if (requireMaterial) assert.equal(diagnostic.materialVerified, true, 'sample material not independently verified');
     assert.ok(guard === 'HOLD_REVIEW' ? int(diagnostic.effectRows) && diagnostic.effectRows <= 2 &&
       int(diagnostic.holdRows) && diagnostic.holdRows >= 1 : diagnostic.effectRows === 1 && diagnostic.holdRows === 0);
     return resultView('MODEL_AGREED', true);
@@ -461,13 +463,30 @@ export function assertLocalWatchPin(pin) {
   assert.ok(['ready', 'unavailable'].includes(pin.handoverModule));
 }
 
+function assertWatchSchema(schema) {
+  assert.ok(schema === 2 || schema === 3, 'unsupported watch schema');
+}
+
+export function assertAttemptWork(schema, start, traceDir) {
+  assertWatchSchema(schema);
+  if (schema === 2) {
+    assert.ok(!Object.hasOwn(start, 'workRef'));
+    assert.equal(start.workDir, traceDir);
+  } else {
+    // Logical identity only. The checker selects the real directory independently.
+    assert.ok(!Object.hasOwn(start, 'workDir'));
+    assert.equal(start.workRef, 'trace');
+  }
+}
+
 export async function checkWatch(dir, { sourceGate = false } = {}) {
   outsideRepo(dir);
   assert.equal(realpathSync(dir), dir);
   const pin = json(join(dir, 'watch.json'));
   const { mode, sha } = pin;
   const local = mode !== 'FAST_OFFLINE';
-  assert.ok(pin.schema === 2 && ['FAST_OFFLINE', 'FAST_LOCAL', 'WALL_LOCAL'].includes(mode));
+  assertWatchSchema(pin.schema);
+  assert.ok(['FAST_OFFLINE', 'FAST_LOCAL', 'WALL_LOCAL'].includes(mode));
   assert.equal(typeof sourceGate, 'boolean');
   assert.ok(int(pin.parentPid) && pin.parentPid > 1);
   if (local) {
@@ -535,8 +554,8 @@ export async function checkWatch(dir, { sourceGate = false } = {}) {
     const [start, end] = attempts.slice(i * 2, i * 2 + 2);
     assert.deepEqual([start.kind, end.kind, start.ordinal, end.ordinal, start.minute, end.minute],
       ['attempt-start', 'attempt-end', ordinal, ordinal, minute, minute]);
-    const { observation, drain } = observationFromLedger(ledger, ordinal, minute);
-    assert.equal(start.workDir, traceDir);
+    const { observation, drain } = observationFromLedger(ledger, ordinal, minute, { includeMaterial: pin.schema >= 3 });
+    assertAttemptWork(pin.schema, start, traceDir);
     assert.deepEqual(start.observation, observation);
     assert.equal(start.drainSeq, drain.seq);
     assert.equal(end.observationId, observation.observationId);
@@ -560,7 +579,7 @@ export async function checkWatch(dir, { sourceGate = false } = {}) {
       view = { state: start.sidecar.status === 'absent' ? 'PROVIDER_ABSENT' : 'PROVIDER_UNVERIFIED', sampled: false };
     } else {
       assert.ok(before && start.sidecar.startTicks === rows[0].sidecar.startTicks);
-      view = classifyResult(end.result, observation);
+      view = classifyResult(end.result, observation, { requireMaterial: pin.schema >= 3 });
       assert.ok(end.result.latencyMs <= durationMs + 1);
       const id = end.result.workflowRunId;
       if (id !== null) { assert.ok(!workflowIds.has(id), 'reused Omega workflow id'); workflowIds.add(id); }
@@ -573,6 +592,15 @@ export async function checkWatch(dir, { sourceGate = false } = {}) {
       action: end.result?.action ?? null, reasonCode: end.result?.reasonCode ?? null,
       diagnostic: end.result?.diagnostic ?? null, durationMs, nextBoundaryWall: Date.parse(nextTraceBoundary.at), ...view };
   }) : [];
+  // Schema 3 independently reopens the final ledger, not just its recorded diagnostic flag.
+  // The 97 scheduled synthetic intents are immutable after issuance; v2 has no such per-sample claim.
+  if (pin.schema >= 3) for (const sample of samples) {
+    if (sample.reasonCode !== 'INDEPENDENT_EVIDENCE_MATCH') continue;
+    const { observation } = observationFromLedger(ledger, sample.ordinal, sample.minute);
+    const wanted = await referenceMaterial(traceDir, observation);
+    assert.deepEqual(sample.diagnostic, checkScopedDatabase(join(traceDir, 'business.db'), wanted, sample.action),
+      'recorded per-sample diagnostic does not match independent end readback');
+  }
   const final = samples.at(-1), firstSidecar = rows[0].sidecar, lastSidecar = rows.at(-1).sidecar;
   const cpuWork = providerStable && lastSidecar.cpuTicks > firstSidecar.cpuTicks;
   const cooperativeTwoRoleEvidence = verifyHandovers(rows, attempts, samples, pin, workflowIds);
