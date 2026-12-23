@@ -19,7 +19,8 @@ const receipt = ({ ordinal, lines }) => ({ source: 'uci-trace', orderId: `order-
 const injection = ordinal => ordinal % POLICY.ackLossEvery === 0 ? 'post-commit-ack-loss'
   : ordinal % POLICY.duplicateEvery === 0 ? 'duplicate-delivery' : 'none';
 
-export async function runLong(dir, { fast = false, afterBatchDrained, observeOrdinals = [], afterObservation } = {}) {
+export async function runLong(dir, { fast = false, afterBatchDrained, observeOrdinals = [], afterObservation, signal } = {}) {
+  signal?.throwIfAborted();
   const selected = new Set(observeOrdinals);
   const workDir = resolve(dir);
   const mode = fast ? 'FAST_NOT_QUALIFYING' : 'LONG', minuteMs = fast ? FAST_MINUTE_MS : WALL_MINUTE_MS;
@@ -27,6 +28,7 @@ export async function runLong(dir, { fast = false, afterBatchDrained, observeOrd
   await mkdir(dir, { mode: 0o700 }); // Exclusive: never overwrite or silently resume an old ledger.
   let rows;
   for (const name of SOURCES) {
+    signal?.throwIfAborted();
     const bytes = await readFile(sourceUrl(name));
     const snapshot = join(dir, 'inputs', name);
     await mkdir(dirname(snapshot), { recursive: true });
@@ -37,6 +39,7 @@ export async function runLong(dir, { fast = false, afterBatchDrained, observeOrd
   const manifest = JSON.stringify({ schema: 1, runId, mode, minuteMs, sources, policy: POLICY, node: process.version }, null, 2);
   await writeFile(join(dir, 'manifest.json'), manifest, { flag: 'wx', mode: 0o444 });
 
+  signal?.throwIfAborted();
   const batches = new Map();
   for (const row of rows) {
     if (!batches.has(row.minute)) batches.set(row.minute, []);
@@ -56,6 +59,7 @@ export async function runLong(dir, { fast = false, afterBatchDrained, observeOrd
     };
     const role = (name, inputFrom, execute) => toolStep(name, tool({ name,
       description: `Offline RetryLedger trace ${name}`, inputSchema: { type: 'object' }, execute(input) {
+        signal?.throwIfAborted();
         const work = execute(input);
         record('role-work', { minute: batchMinute, role: name, work });
         return work;
@@ -114,11 +118,13 @@ export async function runLong(dir, { fast = false, afterBatchDrained, observeOrd
     record('run-start', { mode, minuteMs, manifestHash: digest(manifest) });
     try {
       for (const [minute, batch] of batches) {
-        await waitUntil(origin + minute * minuteMs, () => performance.now());
+        await waitUntil(origin + minute * minuteMs, () => performance.now(), undefined, signal);
+        signal?.throwIfAborted();
         batchMinute = minute;
         expected = expected.concat(batch.map(receipt));
         const release = record('release', { minute, ordinals: batch.map(row => row.ordinal) });
-        const result = await runner.run(bundle.workflow, { input: { batch }, sessionId: `${runId}-${minute}` });
+        const result = await runner.run(bundle.workflow, { input: { batch }, sessionId: `${runId}-${minute}`, signal });
+        signal?.throwIfAborted();
         if (result.status !== 'succeeded') throw new Error(`Omega failed at minute ${minute}: ${result.status}`);
         const drain = record('batch-drained', { minute, executionId: result.id });
         activeMs += drain.elapsedMs - release.elapsedMs;
@@ -126,10 +132,12 @@ export async function runLong(dir, { fast = false, afterBatchDrained, observeOrd
           notified = true;
           await afterBatchDrained(structuredClone({ ...observed, drain }));
         }
+        signal?.throwIfAborted();
         if (afterObservation && batch.some(row => selected.has(row.ordinal))) {
           // Use only records already written and synced, after the independent Verifier step.
           const ledger = (await readFile(join(workDir, 'events.jsonl'), 'utf8')).trimEnd().split('\n').map(JSON.parse);
           for (const { ordinal } of batch.filter(row => selected.has(row.ordinal))) {
+            signal?.throwIfAborted();
             const issued = ledger.find(e => e.kind === 'candidate' && e.ordinal === ordinal && e.minute === minute);
             if (!issued || issued.seq >= drain.seq) throw new Error('missing issued observation receipt');
             const { source, eventId, intentId, orderId } = issued.event;
@@ -142,11 +150,16 @@ export async function runLong(dir, { fast = false, afterBatchDrained, observeOrd
           }
         }
       }
-      await waitUntil(origin + LAST_MINUTE * minuteMs, () => performance.now());
-      for (const name of SOURCES) if (digest(await readFile(sourceUrl(name))) !== sources[name])
-        throw new Error(`source changed during run: ${name}`);
+      await waitUntil(origin + LAST_MINUTE * minuteMs, () => performance.now(), undefined, signal);
+      for (const name of SOURCES) {
+        signal?.throwIfAborted();
+        if (digest(await readFile(sourceUrl(name))) !== sources[name]) throw new Error(`source changed during run: ${name}`);
+      }
+      signal?.throwIfAborted();
       record('run-stop', { status: 'drained', activeMs });
     } catch (error) {
+      // Cancellation leaves incomplete evidence and does not depend on another journal write.
+      signal?.throwIfAborted();
       record('run-stop', { status: 'failed', error: String(error) });
       throw error;
     }

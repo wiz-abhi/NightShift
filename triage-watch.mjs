@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { closeSync, fsyncSync, lstatSync, mkdirSync, openSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { HeartbeatWriteError, startHeartbeat, WALL_MINUTE_MS } from './long-contract.js';
 import {
   assertModelPins, checkWatch, classifyResult, CLOCK_SKEW_MS, DRAIN_LIMIT_MS, ENDPOINT, entranceHolds, HANDOVER,
   HANDOVER_ORDINALS, hashFile, INTERVAL_MS, MODEL_ID, notRequested, outsideRepo, PROVIDER,
@@ -95,13 +96,12 @@ async function run(dir, mode, configPath, querySource) {
   syncDir(dir);
   if (holds.length) return checkWatch(dir);
   const { runLong } = await import('./long.js');
-  const { WALL_MINUTE_MS } = await import('./long-contract.js');
   const native = config ? await import('./triage/investigate.mjs') : null;
   if (native) assert.equal(native.localModelIdentity, MODEL_ID);
   const probe = () => loopbackDirect ? sampleSidecar(config) : initial;
   const pinHash = await hashFile(pinPath);
   const fd = openSync(join(dir, 'triage.jsonl'), 'ax', 0o600);
-  let seq = 0, interval, heartbeatError;
+  let seq = 0, heartbeat;
   const origin = performance.now();
   const record = (kind, data, since) => {
     const ms = performance.now() - origin;
@@ -114,12 +114,10 @@ async function run(dir, mode, configPath, querySource) {
   try {
     record('watch-start', { pinHash, sidecar: initial });
     syncDir(dir);
-    interval = setInterval(() => {
-      try { record('heartbeat', { sidecar: probe() }); }
-      catch (error) { heartbeatError = error; clearInterval(interval); }
-    }, INTERVAL_MS);
+    heartbeat = startHeartbeat(() => record('heartbeat', { sidecar: probe() }), INTERVAL_MS);
+    const { signal } = heartbeat;
     const trace = await runLong(workDir, {
-      fast: mode !== 'WALL_LOCAL', observeOrdinals: SAMPLES.map(([ordinal]) => ordinal),
+      signal, fast: mode !== 'WALL_LOCAL', observeOrdinals: SAMPLES.map(([ordinal]) => ordinal),
       afterObservation: native ? async ({ ordinal, observation, drain, workDir: verifiedDir }) => {
         assert.equal(verifiedDir, workDir);
         assert.equal(realpathSync(verifiedDir), verifiedDir);
@@ -133,8 +131,10 @@ async function run(dir, mode, configPath, querySource) {
         const inWindow = mode !== 'WALL_LOCAL' || (drain.elapsedMs >= minute * WALL_MINUTE_MS &&
           drain.elapsedMs <= minute * WALL_MINUTE_MS + DRAIN_LIMIT_MS && start.wall >= Date.parse(drain.at) &&
           start.wall <= Date.parse(drain.at) + CLOCK_SKEW_MS);
+        // Await in-flight, time-limited model work rather than racing it and leaving it behind.
         const result = inWindow && initial.status === 'verified' && sidecar.status === 'verified' && initial.startTicks === sidecar.startTicks
           ? await native.investigateObservation({ observation, workDir: verifiedDir }) : null;
+        signal.throwIfAborted();
         const end = record('attempt-end', { ordinal, minute, observationId: observation.observationId,
           sidecar: probe(), result }, start.ms);
         if (HANDOVER_ORDINALS.includes(ordinal)) {
@@ -154,23 +154,30 @@ async function run(dir, mode, configPath, querySource) {
               } catch { /* No raw advisory or provider error in evidence. */ }
             }
           }
+          signal.throwIfAborted();
           record('handover', { ordinal, minute, observationId: observation.observationId, status, result: advisory,
             sidecar: probe() }, end.ms);
         }
       } : undefined
     });
+    signal.throwIfAborted();
     assert.deepEqual(await runtimePin(sha), runtime, 'runtime changed during watch');
+    signal.throwIfAborted();
     if (config) assert.deepEqual(await readConfig(configPath), config, 'sidecar inputs changed during watch');
     const traceHashes = {};
-    for (const name of ['events.jsonl', 'business.db', 'manifest.json']) traceHashes[name] = await hashFile(join(workDir, name));
-    if (heartbeatError) throw heartbeatError;
-    clearInterval(interval);
+    for (const name of ['events.jsonl', 'business.db', 'manifest.json']) {
+      signal.throwIfAborted();
+      traceHashes[name] = await hashFile(join(workDir, name));
+    }
+    signal.throwIfAborted();
+    heartbeat.stop();
     record('watch-stop', { traceRunId: trace.runId, pinsRechecked: true, traceHashes, sidecar: probe() });
     syncDir(workDir);
     syncDir(dir);
   } finally {
-    clearInterval(interval);
-    closeSync(fd);
+    heartbeat?.stop();
+    // A cleanup error must not mask the heartbeat failure reported by the CLI.
+    try { closeSync(fd); } finally { heartbeat?.signal.throwIfAborted(); }
   }
   return checkWatch(dir);
 }
@@ -185,6 +192,6 @@ try {
   console.log(JSON.stringify(report, null, 2));
   if (mode === 'WALL_LOCAL' && !report.wallLocalQualified) process.exitCode = 1;
 } catch (error) {
-  console.error(`Watch failed or evidence rejected: ${error.message}`);
+  console.error(error instanceof HeartbeatWriteError ? 'HEARTBEAT_WRITE_FAILED' : `Watch failed or evidence rejected: ${error.message}`);
   process.exitCode = 1;
 }
