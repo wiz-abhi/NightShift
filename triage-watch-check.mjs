@@ -137,7 +137,10 @@ export function assertSidecarArgv(bytes, { binary, model }) {
   assert.ok(bytes.equals(Buffer.from(argv.join('\0'))), 'sidecar argv did not match fixed launcher');
 }
 
-const procStat = path => readFileSync(path, 'utf8').split(/\) (?=[A-Za-z] )/).at(-1).trim().split(/\s+/);
+function procStat(path) {
+  const text = readFileSync(path, 'utf8');
+  return text.slice(text.lastIndexOf(')') + 2).trim().split(/\s+/);
+}
 
 // Linux-only sidecar identity: no command line or environment is written to evidence.
 export function sampleSidecar(config) {
@@ -271,7 +274,7 @@ export function sonarVerdict(raw, sha) {
   const reason = pass ? 'EXACT_GREEN' : analysisId && ['ERROR', 'WARN', 'NONE'].includes(gateStatus) ? 'QUALITY_GATE_NOT_GREEN' :
     bound && /^(analysis search|quality gate) (timeout|unavailable)(:|$)/.test(raw.reason) ? 'SONAR_UNAVAILABLE' :
     bound && raw.reason === 'no exact SHA analysis in scanned records' ? 'NO_EXACT_ANALYSIS' : 'UNVERIFIED';
-  return { decision: pass ? 'PASS' : 'HOLD', ...subject, analysisId, gateStatus, reason };
+  return { decision: pass ? 'PASS' : 'HOLD', ...subject, analysisId, gateStatus: !pass && gateStatus === 'OK' ? null : gateStatus, reason };
 }
 
 export const notRequested = () => ({ decision: 'NOT_REQUESTED', subject: 'public-source', privatePatch: 'NOT_ATTEMPTED' });
@@ -325,7 +328,7 @@ export function sanitizeHandover(raw, upstream, observationId) {
   assert.deepEqual([schema, id, upstreamWorkflowRunId, role, source],
     [1, observationId, upstream.workflowRunId, 'handover-editor', 'omega-local-model']);
   assert.ok(validId(upstreamWorkflowRunId) && validId(workflowRunId) && workflowRunId !== upstreamWorkflowRunId);
-  assert.ok(HANDOVER_WORDS.includes(candidate) && HANDOVER_WORDS.includes(decision));
+  assert.ok(HANDOVER_WORDS.includes(decision) && (HANDOVER_WORDS.includes(candidate) || (candidate === null && decision === 'ABSTAIN')));
   assert.ok(validId(guardStatus, /^[A-Za-z][A-Za-z0-9_-]{0,47}$/));
   assert.ok([0, 1].includes(modelCalls) && (modelCalls === 1 || decision === 'ABSTAIN'));
   assert.ok(finite(latencyMs) && latencyMs <= HANDOVER_LIMIT_MS);
@@ -377,10 +380,12 @@ async function recheckSonar(requested, sha, integrated) {
   return { ...verdict, checkedAt: new Date().toISOString(), subject: 'public-source', comparison };
 }
 
-function verifyHandovers(rows, attempts, samples, pin, workflowIds) {
+export function verifyHandovers(rows, attempts, samples, pin, workflowIds) {
   const handovers = rows.filter(row => row.kind === 'handover');
   assert.equal(handovers.length, pin.mode === 'FAST_OFFLINE' ? 0 : HANDOVER_ORDINALS.length);
   const advisories = handovers.map((row, i) => {
+    assert.deepEqual(Object.keys(row).sort(ordinalCompare), ['cpu', 'durationMs', 'kind', 'minute', 'ms', 'observationId',
+      'ordinal', 'parentPid', 'result', 'seq', 'sidecar', 'status', 'wall']);
     const ordinal = HANDOVER_ORDINALS[i];
     const index = samples.findIndex(s => s.ordinal === ordinal);
     const sample = samples[index], end = attempts[index * 2 + 1];
@@ -451,6 +456,7 @@ export async function checkWatch(dir, { sourceGate = false } = {}) {
     for (const path of [traceDir, join(dir, 'triage.jsonl')]) assert.equal(lstatSync(path, { throwIfNoEntry: false }), undefined);
     return { mode, sha, trace: null, entranceHolds: holds, wallLocalQualified: false,
       traceClockComplete: false, sampledModelWorkEvidenced: false, cooperativeTwoRoleEvidence: null,
+      sidecarBuild: pin.sidecarBuild, entranceSidecar: pin.entranceSidecar, handoverModule: pin.handoverModule,
       sourceSonarGate: gate, sourceSonarRecheck: await recheckSonar(sourceGate, sha, gate),
       privateRepairStatus: 'NOT_ATTEMPTED', privatePatch: 'NOT_ATTEMPTED', candidateApproval: 'NOT_APPROVED', published: false };
   }
@@ -477,7 +483,11 @@ export async function checkWatch(dir, { sourceGate = false } = {}) {
   const sidecar = local && endpoints.every(row => sidecarIsVerified(row.sidecar, pin));
   const attempts = rows.filter(row => row.kind.startsWith('attempt-'));
   assert.equal(attempts.length, local ? 2 * SAMPLES.length : 0, 'missing or duplicated attempts');
-  const workflowIds = new Set(gate.workflowRunId ? [gate.workflowRunId] : []);
+  const workflowIds = new Set(ledger.filter(row => row.kind === 'batch-drained').map(row => row.executionId));
+  if (gate.workflowRunId) {
+    assert.ok(!workflowIds.has(gate.workflowRunId), 'reused source-gate workflow id');
+    workflowIds.add(gate.workflowRunId);
+  }
   let lastTicks = null, providerStable = sidecar;
   for (const row of rows) {
     if (row.sidecar === undefined) continue;
@@ -537,7 +547,8 @@ export async function checkWatch(dir, { sourceGate = false } = {}) {
   return { mode, sha, trace, traceClockComplete: timing.continuousWallClock, entranceHolds: holds,
     wallLocalQualified: timing.continuousWallClock && sourceGreen && sampledModelWorkEvidenced && cooperativeTwoRoleEvidence.evidenced,
     heartbeat: { noGap: timing.noGap, clockStable: timing.clockStable, hours: timing.hours, providerStable },
-    sampledModelWorkEvidenced, samples: samples.map(({ nextBoundaryWall, ...sample }) => sample), cooperativeTwoRoleEvidence,
+    sampledModelWorkEvidenced, handoverModule: pin.handoverModule, cooperativeTwoRoleEvidence,
+    samples: samples.map(({ nextBoundaryWall, ...sample }) => sample),
     model: local ? { id: pin.modelId, endpoint: pin.endpoint, provider: pin.provider, pid: pin.pid,
       sidecarBuild: pin.sidecarBuild, binarySha256: pin.binarySha256, configSha256: pin.configSha256, modelSha256: pin.modelSha256,
       corpusSha256: pin.runtime['data/trace.csv'], startCpuTicks: firstSidecar.cpuTicks ?? null,
@@ -553,7 +564,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   try {
     assert.ok(dir && (flags.length === 0 || (flags.length === 1 && flags[0] === '--source-gate')),
       'usage: node triage-watch-check.mjs ABS_RUN_DIR [--source-gate]');
-    console.log(JSON.stringify(await checkWatch(dir, { sourceGate: flags.length === 1 }), null, 2));
+    const report = await checkWatch(dir, { sourceGate: flags.length === 1 });
+    console.log(JSON.stringify(report, null, 2));
+    if (report.mode === 'WALL_LOCAL' && !report.wallLocalQualified) process.exitCode = 1;
   } catch (error) {
     console.error(`Watch evidence rejected: ${error.message}`);
     process.exitCode = 1;

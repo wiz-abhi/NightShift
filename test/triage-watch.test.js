@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, realpath, rm, truncate, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { promisify } from 'node:util';
 import { runLong } from '../long.js';
-import { checkWatch, classifyResult, MODEL_ID, observationFromLedger, readJournal, ROOT, SAMPLES, verifyTiming } from '../triage-watch-check.mjs';
+import { assertSidecarArgv, checkWatch, classifyResult, entranceHolds, HANDOVER_ORDINALS, MODEL_ID, notRequested,
+  observationFromLedger, ordinalCompare, readJournal, RELEASE_LIMIT, ROOT, SAMPLES, sanitizeHandover,
+  sonarVerdict, sourceSubject, verifyHandovers, verifySourceReceipt, verifyTiming } from '../triage-watch-check.mjs';
 
 async function temp(t) {
   const dir = await realpath(await mkdtemp(join(tmpdir(), 'retryledger-watch-test-')));
@@ -28,7 +30,7 @@ test('FAST observation tap copies only issued, synced evidence after the verifie
         const ledger = readJournal(join(dir, 'events.jsonl'));
         assert.deepEqual({ drain, observation }, observationFromLedger(ledger, ordinal, drain.minute));
         assert.ok(ledger.some(e => e.kind === 'role-work' && e.role === 'Verifier' && e.minute === drain.minute && e.seq < drain.seq));
-        assert.deepEqual(Object.keys(observation.receipt).sort(), ['eventId', 'intentId', 'orderId', 'source']);
+        assert.deepEqual(Object.keys(observation.receipt).sort(ordinalCompare), ['eventId', 'intentId', 'orderId', 'source']);
         const db = new DatabaseSync(join(workDir, 'business.db'), { readOnly: true });
         try {
           assert.equal(db.prepare('SELECT count(*) AS n FROM labels WHERE source=? AND intentId=?')
@@ -74,6 +76,92 @@ test('validator fixtures: agreement, wrong model answer, invalid answer and infe
     { code: 'ERR_ASSERTION' });
 });
 
+test('argv unit fixtures require the exact offline CPU launcher and bounds (no process proof)', () => {
+  const binary = '/local/bin/llama-server', model = '/local/models/public.gguf';
+  const argv = [binary, '--offline', '-m', model, '--alias', 'retryledger-qwen', '--host', '127.0.0.1', '--port', '18092',
+    '--threads', '3', '--threads-batch', '3', '--ctx-size', '2048', '--parallel', '1', '--n-predict', '8'];
+  const check = (args, terminator = '\0') => assertSidecarArgv(Buffer.from(args.join('\0') + terminator), { binary, model });
+  check(argv);
+  for (const invalid of [argv.slice(1), argv.filter(s => s !== '--offline'), [binary, '--model', model, '--n-gpu-layers', '0'],
+    [...argv.slice(0, -1), '9'], [...argv, '--log-file', '/tmp/anything'],
+    [...argv.slice(0, 10), ...argv.slice(12, 14), ...argv.slice(10, 12), ...argv.slice(14)]]) assert.throws(() => check(invalid));
+  assert.throws(() => check(argv, ''));
+});
+
+test('source-gate unit receipts fail closed for wrong SHA, missing analysis, red/unknown and failed Omega (no Sonar or Omega proof)', () => {
+  const sha = 'a'.repeat(40), subject = sourceSubject(sha);
+  const labels = { subject: 'public-source', privatePatch: 'NOT_ATTEMPTED', checkedAt: '2026-01-01T00:00:00.000Z',
+    workflowRunId: 'fixture-source', workflowStatus: 'SUCCEEDED', toolCalls: 1 };
+  const raw = { ...subject, decision: 'PASS', gateStatus: 'OK', analysisId: 'fixture-analysis' };
+  const green = { ...sonarVerdict(raw, sha), ...labels };
+  assert.equal(verifySourceReceipt(green, sha), true);
+  for (const bad of [{ ...raw, sha: 'b'.repeat(40) }, { ...raw, branch: 'other' }, { ...raw, analysisId: '' },
+    { ...raw, decision: 'HOLD', gateStatus: 'ERROR' }, { ...raw, gateStatus: 'MAYBE' }]) {
+    assert.equal(verifySourceReceipt({ ...sonarVerdict(bad, sha), ...labels }, sha), false);
+  }
+  const unavailable = sonarVerdict({ ...subject, decision: 'HOLD', reason: 'analysis search unavailable: internal detail' }, sha);
+  assert.equal(unavailable.reason, 'SONAR_UNAVAILABLE');
+  assert.ok(!JSON.stringify(unavailable).includes('internal detail'));
+  assert.equal(verifySourceReceipt({ ...green, workflowStatus: 'FAILED', decision: 'HOLD', reason: 'OMEGA_UNVERIFIED' }, sha), false);
+  assert.throws(() => verifySourceReceipt({ ...green, workflowRunId: null }, sha));
+  assert.throws(() => verifySourceReceipt({ ...green, toolCalls: 0 }, sha));
+  assert.throws(() => verifySourceReceipt({ ...green, analysisId: null }, sha));
+  assert.equal(verifySourceReceipt(notRequested(), sha), false);
+  assert.deepEqual(entranceHolds('FAST_LOCAL', false, { status: 'unverified' }, 'unavailable'), []);
+  assert.deepEqual(entranceHolds('WALL_LOCAL', false, { status: 'unverified' }, 'unavailable'),
+    ['SOURCE_EXACT_GREEN_REQUIRED', 'SIDECAR_UNVERIFIED', 'HANDOVER_MODULE_UNAVAILABLE']);
+  assert.deepEqual(entranceHolds('WALL_LOCAL', true, { status: 'verified' }, 'unavailable'), ['HANDOVER_MODULE_UNAVAILABLE']);
+  assert.deepEqual(entranceHolds('WALL_LOCAL', true, { status: 'verified' }, 'ready'), []);
+});
+
+test('handover receipt unit fixtures bind both roles and retain abstentions (no second-role proof)', () => {
+  assert.deepEqual(HANDOVER_ORDINALS, [10, 97]);
+  const upstream = { workflowRunId: 'fixture-role-one' };
+  const result = { schema: 1, observationId: 'fixture:97', upstreamWorkflowRunId: upstream.workflowRunId,
+    workflowRunId: 'fixture-role-two', role: 'handover-editor', candidate: 'SUMMARY', decision: 'ABSTAIN',
+    guardStatus: 'REJECTED', modelCalls: 1, latencyMs: 123, source: 'omega-local-model' };
+  const check = raw => sanitizeHandover(raw, upstream, result.observationId);
+  assert.deepEqual(check({ ...result, caption: 'not retained', providerTrace: 'not retained' }), result);
+  const noModel = { ...result, candidate: null, modelCalls: 0 };
+  assert.deepEqual(check(noModel), noModel);
+  for (const invalid of [{ ...result, observationId: 'fixture:10' }, { ...result, upstreamWorkflowRunId: 'other' },
+    { ...result, workflowRunId: upstream.workflowRunId }, { ...result, decision: 'APPLY' }, { ...result, guardStatus: 'raw log line' },
+    { ...result, modelCalls: 2 }, { ...result, modelCalls: 0, decision: 'SUMMARY' }, { ...result, latencyMs: Infinity }])
+    assert.throws(() => check(invalid));
+});
+
+test('advisory journal unit fixtures distinguish attempts, actual responses and abstentions, and reject repeated IDs', () => {
+  const pin = { mode: 'FAST_LOCAL', pid: 500, handoverModule: 'ready' };
+  const sidecar = { status: 'verified', pid: pin.pid, startTicks: 1234, sessionId: 123, cpuTicks: 20 };
+  const samples = HANDOVER_ORDINALS.map((ordinal, i) => ({ ordinal, minute: i ? 375 : 43,
+    observationId: `fixture:${ordinal}`, state: 'MODEL_AGREED', nextBoundaryWall: 100 + i * 100 }));
+  const attempts = samples.flatMap((sample, i) => [{ seq: 1 + i * 3 }, {
+    seq: 2 + i * 3, ms: 50 + i * 100, wall: 50 + i * 100, sidecar, result: { workflowRunId: `upstream-${i}` }
+  }]);
+  const advisoryRows = samples.map(({ ordinal, minute, observationId }, i) => ({ kind: 'handover', ordinal, minute, observationId,
+    seq: 3 + i * 3, wall: 75 + i * 100, ms: 75 + i * 100, durationMs: 25, parentPid: 600, cpu: { user: 0, system: 0 },
+    sidecar, status: 'valid', result: { schema: 1, observationId, upstreamWorkflowRunId: `upstream-${i}`,
+      workflowRunId: `advisory-${i}`, role: 'handover-editor', candidate: 'SUMMARY', decision: i ? 'ABSTAIN' : 'SUMMARY',
+      guardStatus: i ? 'REJECTED' : 'MATCHED', modelCalls: 1, latencyMs: 20, source: 'omega-local-model' } }));
+  const check = (rows, pinned = pin) => verifyHandovers([...rows, { kind: 'watch-stop', seq: 7 }], attempts, samples,
+    pinned, new Set(['upstream-0', 'upstream-1']));
+  const { attempted, valid, actual, abstained, evidenced } = check(advisoryRows);
+  assert.deepEqual([attempted, valid, actual, abstained, evidenced], [2, 2, 2, 1, true]);
+  assert.equal(check(advisoryRows.map(row => ({ ...row, status: 'unavailable', result: null })),
+    { ...pin, handoverModule: 'unavailable' }).attempted, 0);
+  assert.throws(() => check(advisoryRows.map(row => ({ ...row, result: { ...row.result, workflowRunId: 'same-id' } }))));
+  assert.throws(() => check([{ ...advisoryRows[0], detail: 'not allowed' }, advisoryRows[1]]));
+  assert.throws(() => check([advisoryRows[0], { ...advisoryRows[1], ordinal: 10 }]));
+});
+
+test('release JSONL reader rejects oversized files before parsing', async t => {
+  const path = join(await temp(t), 'evidence.jsonl');
+  await writeFile(path, '{"ok":true}\n');
+  assert.deepEqual(readJournal(path), [{ ok: true }]);
+  await truncate(path, RELEASE_LIMIT + 1);
+  assert.throws(() => readJournal(path), /oversized/);
+});
+
 test('synthetic clock fixture detects missing heartbeats and wall/monotonic divergence', () => {
   const end = 375 * 60_000;
   const base = Date.UTC(2026, 0, 1);
@@ -104,7 +192,12 @@ test('offline CLI and independent recheck: trace does not imply model, gate, or 
     assert.equal(report.sampledModelWorkEvidenced, false);
     assert.equal(report.privateRepairStatus, 'NOT_ATTEMPTED');
     assert.equal(report.candidateApproval, 'NOT_APPROVED');
-    assert.deepEqual(report.sourceSonarGate, { decision: 'NOT_CHECKED' });
+    assert.deepEqual(report.sourceSonarGate, notRequested());
+    assert.equal(report.sourceSonarRecheck, null);
+    assert.equal(report.wallLocalQualified, false);
+    assert.equal(report.handoverModule, 'not-requested');
+    assert.equal(report.cooperativeTwoRoleEvidence.actual, 0);
+    assert.equal(report.cooperativeTwoRoleEvidence.attempted, 0);
     assert.deepEqual(await checkWatch(dir), report);
     const journal = join(dir, 'triage.jsonl');
     const rows = readJournal(journal);
