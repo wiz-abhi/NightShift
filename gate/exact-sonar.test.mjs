@@ -127,6 +127,40 @@ test('times out and aborts a fetch that ignores cancellation', async () => {
   assert.equal(calls[0].options.signal.aborted, true);
 });
 
+test('shares the 35-second default timeout across analysis search and quality gate', async t => {
+  const timers = t.mock?.timers;
+  if (!timers) return t.skip('Node mock timers are unavailable');
+  try {
+    timers.enable({ apis: ['setTimeout'] });
+  } catch (error) {
+    if (error.code !== 'ERR_INVALID_ARG_TYPE') throw error;
+    timers.enable(['setTimeout']); // Older Node releases take an array.
+  }
+
+  const delayedAnalysis = () => new Promise(resolve => {
+    setTimeout(() => resolve(Response.json({ analyses: [analysis('exact')] })), 6000);
+  });
+
+  const slow = fixture(delayedAnalysis, gate('OK'));
+  const pass = slow.verify();
+  timers.tick(6000);
+  assert.equal((await pass).decision, 'PASS');
+  assert.equal(slow.calls.length, 2);
+
+  const stalled = fixture(delayedAnalysis, () => new Promise(() => {}));
+  const hold = stalled.verify();
+  timers.tick(6000);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(stalled.calls.length, 2);
+  const { signal } = stalled.calls[1].options;
+  assert.equal(signal, stalled.calls[0].options.signal);
+  timers.tick(28999);
+  assert.equal(signal.aborted, false);
+  timers.tick(1);
+  assert.equal(signal.aborted, true);
+  assertHold(await hold, /quality gate timeout/);
+});
+
 test('holds on HTTP failures, thrown fetch errors and redirected responses', async () => {
   for (const [reply, reason] of [[new Response(null, { status: 503 }), /HTTP 503/],
     [() => { throw new Error('offline'); }, /offline/],

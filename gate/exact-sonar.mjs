@@ -74,7 +74,7 @@ export async function verifySonarGate(options = {}) {
       return { decision: 'HOLD', reason: 'unsupported scope: expected branch' };
     }
     ({ sha, projectKey = 'wiz-abhi_NightShift', branch = 'main',
-      fetchImpl = globalThis.fetch, timeoutMs = 5000 } = options);
+      fetchImpl = globalThis.fetch, timeoutMs = 35000 } = options);
   } catch {
     return { decision: 'HOLD', reason: 'invalid options' };
   }
