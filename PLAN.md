@@ -1,7 +1,13 @@
 # NightShift: RetryLedger
 **Living plan • December 23, 2026 • India Standard Time (UTC+05:30)**
 
-## Latest checkpoint: six-agent code audit before restart
+## Current decision: audited improvements merged; qualifying launch remains on HOLD
+
+[PR 6](https://github.com/wiz-abhi/NightShift/pull/6) merged as `6dcf5115ab40342c5199677a184467dbf4b17c3d`. A clean **134/134** suite passed with zero skips; [exact merged main Sonar](https://sonarcloud.io/api/qualitygates/project_status?analysisId=7e79131f-4e64-489f-8030-65aefba0543b) passed all five listed conditions. Actual compressed public PR6 run: 97 finalized, 109 attempts, 10+2 model calls in 6.434s; separate real process-kill rehearsal passed. Neither is time qualification. The second round of six independent engineering scores averaged **7.60/10**, up from 6.76, below the owner's **strictly greater than 9.5/10** requirement. Do not launch a qualifying WALL from this release absent revised instruction or sufficient verified later improvement.
+
+Next technical release in independent lanes: portable unmodified closed proof; harmless read-only status with explicit stale/unknown outcomes; source/intent/material check for each sampled observer; native Omega exact-public-PR quality review; targeted admission negatives, free least-privilege CI and clean release validation. Private Kaggle doctor is permitted; actual adequate compute quota, connectivity, preflight and new clock remain unverified. Do not spend, expose raw private outputs, or concatenate the first attempt.
+
+## Prior checkpoint: six-agent code audit before restart
 
 **WALL is on hold until final audited source is tested and admitted.** [Nine-dimension scores, six independent reviews, real defects and scoped repairs](docs/PRE_RESTART_AUDIT.md). Frozen baseline: 110/110 clean tests. Mean 6.76/10, not a hackathon score or evidence of six hours. A private Kaggle doctor on the older release may identify host issues, but does not approve the new release; repin both notebooks and redo the exact native preflight after replacement code, tests and public main gate are verified.
 
