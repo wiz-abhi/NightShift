@@ -22,3 +22,8 @@ node gate/exact-sonar.mjs "$sha" | tee "$session/admission.json"
 bash tools/local/watch-local.sh "$root/assets" "$PWD" "$sha" "$session/startup" -- \
   node triage-watch.mjs "$session/watch" "${flags[@]}" 2>&1 | tee "$session/watch.log"
 node triage-watch-check.mjs "$session/watch" --source-gate | tee "$session/verified.json"
+(
+  cd "$session"
+  node -e 'console.log(JSON.stringify(require("./verified.json").trace))' > trace.json
+  node "$root/public-main/tools/report/morning.mjs" --summary trace.json > morning.md
+)

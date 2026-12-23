@@ -63,7 +63,7 @@ function operatorDecision(summary,crashSummary){
   return 'The maintainer needs to hold release and decide whether any of the '+qty(summary.held)+' held or '+qty(summary.pending)+' pending effects can safely be retried. Before authorizing a retry, match the original journal entry to the local effect store and record the event ID, evidence and decision. The aggregate does not contain their IDs or reasons.'+scope+crashNote;
  }
  if(summary.mode==='FAST_NOT_QUALIFYING'){
-  return 'This FAST rehearsal reported zero held and zero pending effects, which checks deterministic replay only and does not establish six-hour unattended runtime. The maintainer still needs a qualifying 375-minute LONG run for six-hour evidence, plus review of the original receipts and exact-revision Sonar gate, to decide whether to approve the exact candidate revision.'+crashNote;
+  return 'This FAST rehearsal reported zero held and zero pending effects, which checks deterministic replay only and does not establish six-hour unattended runtime. The maintainer still needs an integrated 375-minute WALL watch for six-hour evidence, plus review of the original receipts and exact-revision Sonar gate, to decide whether to approve the exact candidate revision.'+crashNote;
  }
  if(!summary.qualifying){
   return 'This incomplete LONG export reported zero held and zero pending effects, but the 375-minute schedule is not established as complete. Do not approve six-hour qualification or combine this partial shift with other runs; inspect the original journal around minute '+summary.lastMinute+' before deciding whether to re-run.'+crashNote;

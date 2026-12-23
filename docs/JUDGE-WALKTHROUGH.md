@@ -24,8 +24,8 @@ node gate/exact-sonar.mjs "$(git rev-parse HEAD)"
 For a completed watch set WATCH to its absolute directory. Keep the full watch verdict alongside the narrower trace report.
 
 ```bash
-node triage-watch-check.mjs "$WATCH" --source-gate
-node long-check.js "$WATCH/trace" > "$out/trace.json"
+node triage-watch-check.mjs "$WATCH" --source-gate > "$out/verified.json" || exit 1
+node -e 'console.log(JSON.stringify(require(process.argv[1]).trace))' "$out/verified.json" > "$out/trace.json"
 node tools/report/morning.mjs --summary "$out/trace.json" --crash "$out/crash.json"
 ```
 
