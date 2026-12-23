@@ -4,7 +4,12 @@
   "private": true,
   "type": "module",
   "engines": { "node": ">=22.18.0" },
-  "scripts": { "test": "node --test", "demo:crash": "node demo.js" },
+  "scripts": {
+    "test": "node --test",
+    "demo:crash": "node demo.js",
+    "long": "node long.js",
+    "check:long": "node long-check.js"
+  },
   "dependencies": {
     "@future-agi/omega-core": "1.9.0",
     "@future-agi/omega-sdk": "1.9.0",

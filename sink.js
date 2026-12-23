@@ -7,11 +7,11 @@ function keys(value, allowed) {
       Object.keys(value).some(k => !allowed.includes(k))) throw new Error('unexpected receipt fields');
 }
 
-// Closed schema. Attempts and the order of distinct item lines are presentation only.
-function canonical(event) {
-  keys(event, ['source', 'eventId', 'intentId', 'orderId', 'items', 'attempt']);
-  if (![event.source, event.eventId, event.intentId, event.orderId].every(id) ||
-      !Array.isArray(event.items) || !event.items.length) throw new Error('invalid receipt');
+const identityFields = ['source', 'eventId', 'intentId', 'orderId'];
+
+// Attempts and the order of distinct item lines are presentation only.
+function canonical(event, { source, intentId, orderId }) {
+  if (!Array.isArray(event.items) || !event.items.length) throw new Error('invalid receipt');
   const seen = new Set();
   const items = event.items.map(item => {
     keys(item, ['sku', 'units']);
@@ -20,7 +20,7 @@ function canonical(event) {
     seen.add(item.sku);
     return { sku: item.sku, units: item.units };
   }).sort((a, b) => a.sku < b.sku ? -1 : a.sku > b.sku ? 1 : 0);
-  return JSON.stringify({ source: event.source, intentId: event.intentId, orderId: event.orderId, items });
+  return JSON.stringify({ source, intentId, orderId, items });
 }
 
 export function openSink(file) {
@@ -35,9 +35,20 @@ export function openSink(file) {
   return {
     close: () => db.close(),
     receive(event) {
-      const material = canonical(event);
+      keys(event, [...identityFields, 'items', 'attempt']);
+      const identity = Object.fromEntries(identityFields.map(key => {
+        const value = Object.hasOwn(event, key) ? event[key] : null;
+        return [key, id(value) ? value : null];
+      }));
+      if (Object.values(identity).includes(null)) {
+        // Audit incomplete or ambiguous identities without binding an envelope or intent.
+        db.prepare('INSERT INTO holds VALUES(?,?,?,?,?)').run(identity.source ?? '', identity.eventId ?? '',
+          'invalid identity', 'null', JSON.stringify(identity));
+        return 'HOLD';
+      }
+      const material = canonical(event, identity);
       const hash = createHash('sha256').update(material).digest('hex');
-      const { source, intentId, eventId } = event;
+      const { source, intentId, eventId } = identity;
       const matches = row => row.hash === hash && row.material === material;
       db.exec('BEGIN IMMEDIATE');
       try {

@@ -1,0 +1,16 @@
+{
+  "runId": "ee73fe96-573b-45a8-af19-a48c8e75ebf9",
+  "mode": "FAST_NOT_QUALIFYING",
+  "qualifying": false,
+  "elapsedMs": 1095.2043499999995,
+  "activeMs": 793.8450929999995,
+  "idleMs": 301.35925700000007,
+  "finalized": 97,
+  "held": 0,
+  "pending": 0,
+  "attempts": 109,
+  "retries": 12,
+  "ackLosses": 9,
+  "acks": 100,
+  "lastMinute": 375
+}
